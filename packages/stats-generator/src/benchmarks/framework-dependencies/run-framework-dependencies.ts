@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import type { FrameworkConfig, PackageJson } from '../../types.ts'
 import { packagesDir } from '../../utils/paths.ts'
 import { countAstroCompiledDependencies } from './count-astro-compiled-dependencies.ts'
+import { countNextCompiledDependencies } from './count-next-compiled-dependencies.ts'
 
 function countCompiledDependencies(
   frameworkName: string,
@@ -14,7 +15,7 @@ function countCompiledDependencies(
     case 'astro':
       return countAstroCompiledDependencies(frameworkDir)
     case 'next':
-      return 0
+      return countNextCompiledDependencies(frameworkDir)
     case 'nuxt':
       return 0
     case 'pracht':
