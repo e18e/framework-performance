@@ -2,15 +2,19 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FrameworkConfig, PackageJson } from '../../types.ts'
 import { packagesDir } from '../../utils/paths.ts'
+import { countNextCompiledDependencies } from './count-next-compiled-dependencies.ts'
 
-function countCompiledDependencies(frameworkName: string): number {
+function countCompiledDependencies(
+  frameworkName: string,
+  frameworkDir: string,
+): number {
   switch (frameworkName) {
     case 'baseline-html':
       return 0
     case 'astro':
       return 0
     case 'next':
-      return 0
+      return countNextCompiledDependencies(frameworkDir)
     case 'nuxt':
       return 0
     case 'pracht':
@@ -48,7 +52,7 @@ export function runFrameworkDependencies(
 
   return {
     coreCompiled: {
-      value: countCompiledDependencies(name),
+      value: countCompiledDependencies(name, frameworkDir),
       unit: 'count',
     },
     coreDev: {
