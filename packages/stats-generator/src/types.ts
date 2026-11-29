@@ -27,6 +27,7 @@ export interface TimeStat {
 }
 
 export interface PackageJson {
+  inlinedDependencies?: Record<string, string>
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
 }
