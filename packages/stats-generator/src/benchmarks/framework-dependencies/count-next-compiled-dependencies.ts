@@ -24,7 +24,7 @@ export function countNextCompiledDependencies(frameworkDir: string): number {
     if (!entry.isDirectory()) continue
 
     // Next.js ships its own server and devtools bundles alongside dependencies so ignore anything with `next-` at the start
-    if (entry.name.startsWith("next-")) continue
+    if (entry.name.startsWith('next-')) continue
 
     if (entry.name.startsWith('@')) {
       const scopeDir = join(compiledDir, entry.name)
