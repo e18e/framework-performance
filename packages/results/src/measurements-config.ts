@@ -18,7 +18,7 @@ export const measurementsConfig = {
   install: { status: 'live', runs: 5 },
   build: { status: 'live', runs: 5 },
   devServer: { status: 'live', runs: 5 },
-  dependencies: { status: 'live' },
+  dependencies: { status: 'in-review' },
   browserBaseline: { status: 'live' },
   nodeEngines: { status: 'live' },
   ssrThroughput: {

@@ -1,7 +1,11 @@
 ---
+import InReview from '../../components/InReview.astro'
 import { Content as Description } from './FrameworkDescription.mdx'
 import CorePackageDependencyCharts from './CorePackageDependencyCharts.astro'
 ---
 
 <Description />
-<CorePackageDependencyCharts />
+<InReview test="dependencies">
+  <CorePackageDependencyCharts includeCompiled />
+  <CorePackageDependencyCharts slot="fallback" />
+</InReview>

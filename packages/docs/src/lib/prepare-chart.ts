@@ -172,51 +172,70 @@ const dependencySeries = [
   { key: 'dev', label: 'Development', color: stackGrays[1] },
 ]
 
-export function prepareDependencyStackedChart(source?: DependencySource) {
+export const coreDependencySeries = [
+  ...dependencySeries,
+  { key: 'compiled', label: 'Compiled', color: stackGrays[2] },
+]
+
+function dependencyValues(record: ChartMeasurement, source?: DependencySource) {
+  const counts = source ? record[source] : record
+  const prod = counts?.productionDependencyCount?.value
+  const dev = counts?.developmentDependencyCount?.value
+  if (
+    prod == null ||
+    dev == null ||
+    !Number.isFinite(prod) ||
+    !Number.isFinite(dev)
+  )
+    return
+
+  const values: Record<string, number> = { prod, dev }
+  if (source === 'frameworkDependencies') {
+    const compiled =
+      record.frameworkDependencies?.compiledDependencyCount?.value
+    if (compiled != null) values.compiled = compiled
+  }
+  return values
+}
+
+export function prepareDependencyStackedChart(
+  source?: DependencySource,
+  series: typeof coreDependencySeries = dependencySeries,
+) {
   const data = starterStats.flatMap((framework) => {
-    const dependencies = source ? framework[source] : framework
-    const prod = dependencies?.productionDependencyCount?.value
-    const dev = dependencies?.developmentDependencyCount?.value
-    if (
-      prod == null ||
-      !Number.isFinite(prod) ||
-      dev == null ||
-      !Number.isFinite(dev)
-    )
-      return []
-    return [{ name: framework.name, values: { prod, dev } }]
+    const values = dependencyValues(framework, source)
+    return values ? [{ name: framework.name, values }] : []
   })
-  return { series: dependencySeries, data, valueFormat: 'count' as const }
+  return {
+    series,
+    data,
+    valueFormat: 'count' as const,
+  }
 }
 
 export function prepareDependencyHistoryChart(
   versions: readonly ChartMeasurement[],
   source?: DependencySource,
+  series: typeof coreDependencySeries = dependencySeries,
 ): Omit<StackedAreaChartPayload, 'title'> {
   const data = versions.flatMap((version) => {
-    const counts = source ? version[source] : version
-    const prod = counts?.productionDependencyCount?.value
-    const dev = counts?.developmentDependencyCount?.value
-    if (
-      prod == null ||
-      dev == null ||
-      !Number.isFinite(prod) ||
-      !Number.isFinite(dev)
-    )
-      return []
+    const values = dependencyValues(version, source)
+    if (!values) return []
     return [
       {
         name: version.frameworkVersion ?? 'Unknown',
-        values: { prod, dev },
-        total: prod + dev,
+        values,
+        total: series.reduce((sum, { key }) => sum + values[key]!, 0),
       },
     ]
   })
   return {
     data,
-    series: dependencySeries,
+    series,
     valueFormat: 'count',
     yAxisLabel: 'Dependencies',
-    totalLabel: 'Direct dependencies',
+    totalLabel: series.some(({ key }) => key === 'compiled')
+      ? 'Total dependencies'
+      : 'Direct dependencies',
   }
 }

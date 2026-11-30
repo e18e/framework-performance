@@ -140,7 +140,9 @@ export interface ChartMeasurement {
       typeof DependencyCountBenchmark
     >['starterNodeModuleSize']
   }
-  frameworkDependencies?: DependencyCounts
+  frameworkDependencies?: DependencyCounts & {
+    compiledDependencyCount?: DependencyCount
+  }
   firstPartyDependencies?: DependencyCounts
   productionDependencyCount?: DependencyCount
   developmentDependencyCount?: DependencyCount

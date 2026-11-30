@@ -168,6 +168,7 @@ export function prepareStarterResult(result: MetaFrameworkResult) {
     minimumNodeVersion: result.minimumNodeVersion?.nodeVersion,
     minimumNodeVersionImposedBy: result.minimumNodeVersion?.imposedBy,
     frameworkDependencies: dependencies && {
+      compiledDependencyCount: dependencies.coreCompiled,
       productionDependencyCount: dependencies.coreProd,
       developmentDependencyCount: dependencies.coreDev,
     },
