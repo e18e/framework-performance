@@ -5,6 +5,7 @@ import { packagesDir } from '../../utils/paths.ts'
 import { countAstroCompiledDependencies } from './count-astro-compiled-dependencies.ts'
 import { countNextCompiledDependencies } from './count-next-compiled-dependencies.ts'
 import { countNuxtCompiledDependencies } from './count-nuxt-compiled-dependencies.ts'
+import { countVoidCompiledDependencies } from './count-void-compiled-dependencies.ts'
 
 function countCompiledDependencies(
   frameworkName: string,
@@ -33,7 +34,7 @@ function countCompiledDependencies(
     case 'tanstack':
       return 0
     case 'void':
-      return 0
+      return countVoidCompiledDependencies(frameworkDir)
     default:
       return 0
   }
