@@ -6,8 +6,8 @@ import {
 import { writeJsonFile } from '../utils/files.ts'
 import { benchmarkOutputPath } from '../utils/paths.ts'
 
-async function main() {
-  const { packageName, framework } = await getBenchmarkContext({
+function main() {
+  const { packageName, framework } = getBenchmarkContext({
     project: 'starter',
   })
   requireMeasurements(framework, ['dependencyCounts'])
@@ -19,7 +19,9 @@ async function main() {
   )
 }
 
-main().catch((error) => {
+try {
+  main()
+} catch (error) {
   console.error('Framework dependency scan failed:', error)
   process.exit(1)
-})
+}

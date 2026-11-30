@@ -45,7 +45,7 @@ export function requireMeasurements(
   }
 }
 
-export async function getBenchmarkContext({
+export function getBenchmarkContext({
   project,
 }: {
   project: FrameworkProject

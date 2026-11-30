@@ -13,7 +13,7 @@ import {
 } from '../utils/benchmark-context.ts'
 
 async function main() {
-  const { packageName, framework, projectConfig } = await getBenchmarkContext({
+  const { packageName, framework, projectConfig } = getBenchmarkContext({
     project: 'app',
   })
   const kind = getSSRLoadKind()

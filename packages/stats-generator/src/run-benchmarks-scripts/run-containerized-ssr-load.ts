@@ -54,7 +54,7 @@ async function ignoreDockerFailure(
 }
 
 async function main() {
-  const { framework } = await getBenchmarkContext({ project: 'app' })
+  const { framework } = getBenchmarkContext({ project: 'app' })
   const kind = getSSRLoadKind()
   requireMeasurements(framework, [kind])
 

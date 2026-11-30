@@ -5,7 +5,7 @@ import {
 } from '../utils/benchmark-context.ts'
 
 async function main() {
-  const { packageName, projectConfig, framework } = await getBenchmarkContext({
+  const { packageName, projectConfig, framework } = getBenchmarkContext({
     project: 'starter',
   })
   requireMeasurements(framework, ['browserBaseline'])

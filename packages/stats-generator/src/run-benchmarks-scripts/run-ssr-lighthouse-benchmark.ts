@@ -8,7 +8,7 @@ import { writeJsonFile } from '../utils/files.ts'
 
 async function main() {
   const { packageName, framework, projectConfig, frameworkVersion } =
-    await getBenchmarkContext({ project: 'app' })
+    getBenchmarkContext({ project: 'app' })
   requireMeasurements(framework, ['ssrLighthouse'])
 
   const result = await runServerSideRenderedBenchmark(framework, projectConfig)

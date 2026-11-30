@@ -14,7 +14,7 @@ import { writeJsonFile } from '../utils/files.ts'
 
 async function main() {
   const { packageName, framework, projectConfig, frameworkVersion } =
-    await getBenchmarkContext({ project: 'app' })
+    getBenchmarkContext({ project: 'app' })
   const kind = getSSRLoadKind()
   requireMeasurements(framework, [kind])
 
