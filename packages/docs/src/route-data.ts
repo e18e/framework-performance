@@ -30,7 +30,8 @@ export const onRequest = defineRouteMiddleware((context) => {
     ogImage?: string
   }
 
-  const isHome = title === siteTitle
+  // Starlight gives the root index.mdx an empty id.
+  const isHome = entry.id === ''
 
   // Starlight renders the home page as "Framework Performance | Framework Performance".
   const titleTag = head.find(({ tag }) => tag === 'title')
