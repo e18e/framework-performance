@@ -1,6 +1,7 @@
 ---
 title: Impact
 description: Improvements to frameworks, routers, and documentation that came out of the Framework Performance project.
+ogImage: /og/impact.png
 ---
 
 The Framework Performance project measures frameworks, but the comparisons also surface

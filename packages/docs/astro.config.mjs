@@ -15,6 +15,7 @@ export default defineConfig({
         'Track and compare framework performance metrics across popular meta-frameworks.',
       favicon: '/favicon.svg',
       customCss: ['./src/styles/starlight.css'],
+      routeMiddleware: './src/route-data.ts',
       pagefind: false,
       disable404Route: true,
       sidebar: [

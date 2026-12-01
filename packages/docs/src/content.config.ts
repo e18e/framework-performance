@@ -66,7 +66,12 @@ const codeComparisonCollection = defineCollection({
 
 const docsCollection: ReturnType<typeof defineCollection> = defineCollection({
   loader: docsLoader(),
-  schema: docsSchema(),
+  schema: docsSchema({
+    extend: z.object({
+      // Social preview image under public/, e.g. /og/dev-time.png.
+      ogImage: z.string().optional(),
+    }),
+  }),
 })
 
 export const collections = {
