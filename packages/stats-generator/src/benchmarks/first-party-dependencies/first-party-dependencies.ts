@@ -1,11 +1,14 @@
 import { join } from 'node:path'
-import { parse } from 'yaml'
 import { packagesDir } from '../../utils/paths.ts'
 import { getPackageJsonDeps } from '../../utils/package-metadata.ts'
 import { readJsonFile } from '../../utils/files.ts'
 import type { PackageJson } from '../../types.ts'
-
-type DependencySection = 'dependencies' | 'devDependencies'
+import {
+  collectReachablePackages,
+  parseStarterLockfile,
+  toPackageKey,
+  type DependencySection,
+} from '../../utils/pnpm-lockfile.ts'
 
 const DEPENDENCY_SECTIONS: DependencySection[] = [
   'dependencies',
@@ -89,38 +92,15 @@ export function getFirstPartyDependencyManifest(
   return manifest as PackageJson
 }
 
-interface LockfileDependency {
-  specifier: string
-  version: string
-}
-
-interface LockfileSnapshot {
-  dependencies?: Record<string, string>
-  optionalDependencies?: Record<string, string>
-}
-
-interface PnpmLockfile {
-  importers?: Record<
-    string,
-    Partial<Record<DependencySection, Record<string, LockfileDependency>>>
-  >
-  packages?: Record<string, unknown>
-  snapshots?: Record<string, LockfileSnapshot>
-}
-
 /** Count the resolved graph reachable from the selected direct dependencies. */
 export function getFirstPartyDependencyStats(
   manifest: PackageJson,
   lockfileContent: string,
 ) {
-  const lockfile = parse(lockfileContent) as PnpmLockfile
-  const importer = lockfile.importers?.['.']
-  const { packages, snapshots } = lockfile
-  if (!importer || !packages || !snapshots) {
-    throw new Error('Starter pnpm lockfile is missing its dependency graph')
-  }
+  const lockfile = parseStarterLockfile(lockfileContent)
+  const { importer } = lockfile
 
-  const pending: string[] = []
+  const roots: string[] = []
   const directPackageKeys = new Set<string>()
   for (const section of DEPENDENCY_SECTIONS) {
     for (const [name, specifier] of Object.entries(manifest[section] ?? {})) {
@@ -129,47 +109,12 @@ export function getFirstPartyDependencyStats(
         throw new Error(`Lockfile is out of sync for ${section}.${name}`)
       }
       const snapshotKey = `${name}@${resolved.version}`
-      pending.push(snapshotKey)
-      directPackageKeys.add(snapshotKey.split('(')[0])
+      roots.push(snapshotKey)
+      directPackageKeys.add(toPackageKey(snapshotKey))
     }
   }
 
-  const visitedSnapshots = new Set<string>()
-  const packageKeys = new Set<string>()
-  while (pending.length > 0) {
-    const snapshotKey = pending.pop()!
-    if (visitedSnapshots.has(snapshotKey)) continue
-    const snapshot: LockfileSnapshot | undefined = snapshots[snapshotKey]
-    if (!snapshot) {
-      throw new Error(`Missing lockfile snapshot: ${snapshotKey}`)
-    }
-    visitedSnapshots.add(snapshotKey)
-
-    // Peer contexts create separate snapshots, but the packages section has
-    // one entry per package version, matching the existing full-graph count.
-    const packageKey = snapshotKey.split('(')[0]
-    if (!(packageKey in packages)) {
-      throw new Error(`Missing lockfile package: ${packageKey}`)
-    }
-    packageKeys.add(packageKey)
-
-    const dependencies: Record<string, string> = {
-      ...snapshot.dependencies,
-      ...snapshot.optionalDependencies,
-    }
-    for (const [name, version] of Object.entries(dependencies)) {
-      const dependencyKey = `${name}@${version}`
-      // pnpm records aliased dependencies with the real package key as their
-      // version, such as `wrap-ansi-cjs: wrap-ansi@7.0.0`.
-      if (dependencyKey in snapshots) {
-        pending.push(dependencyKey)
-      } else if (version in snapshots) {
-        pending.push(version)
-      } else {
-        throw new Error(`Missing lockfile snapshot: ${dependencyKey}`)
-      }
-    }
-  }
+  const packageKeys = collectReachablePackages(lockfile, roots)
 
   const versionsByName = new Map<string, Set<string>>()
   for (const packageKey of packageKeys) {
