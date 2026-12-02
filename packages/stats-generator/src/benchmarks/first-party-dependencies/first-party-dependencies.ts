@@ -121,13 +121,16 @@ export function getFirstPartyDependencyStats(
   }
 
   const pending: string[] = []
+  const directPackageKeys = new Set<string>()
   for (const section of DEPENDENCY_SECTIONS) {
     for (const [name, specifier] of Object.entries(manifest[section] ?? {})) {
       const resolved = importer[section]?.[name]
       if (!resolved || resolved.specifier !== specifier) {
         throw new Error(`Lockfile is out of sync for ${section}.${name}`)
       }
-      pending.push(`${name}@${resolved.version}`)
+      const snapshotKey = `${name}@${resolved.version}`
+      pending.push(snapshotKey)
+      directPackageKeys.add(snapshotKey.split('(')[0])
     }
   }
 
@@ -191,6 +194,13 @@ export function getFirstPartyDependencyStats(
       value: [...versionsByName.values()].filter(
         (versions) => versions.size > 1,
       ).length,
+      unit: 'count',
+    },
+    // Every package version the direct dependencies pull in, not counting the
+    // direct dependencies themselves.
+    transitiveDependencyCount: {
+      value: [...packageKeys].filter((key) => !directPackageKeys.has(key))
+        .length,
       unit: 'count',
     },
   }

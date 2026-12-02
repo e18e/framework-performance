@@ -87,6 +87,11 @@ export const DependencyCountBenchmark = BaseBenchmark.extend({
     'count',
     z.number().int().nonnegative(),
   ),
+  // Optional because older results were recorded before it existed.
+  firstPartyTransitive: createValueWithUnit(
+    'count',
+    z.number().int().nonnegative(),
+  ).optional(),
   starterDuplicate: createValueWithUnit(
     'count',
     z.number().int().nonnegative(),

@@ -25,10 +25,12 @@ export async function runFirstPartyDependencyScan(packageName: string) {
       firstPartyDev: true,
       firstPartyProd: true,
       firstPartyDuplicate: true,
+      firstPartyTransitive: true,
     }).parse({
       firstPartyDev: stats.developmentDependencyCount,
       firstPartyProd: stats.productionDependencyCount,
       firstPartyDuplicate: stats.duplicateDependencyCount,
+      firstPartyTransitive: stats.transitiveDependencyCount,
     }),
   })
   console.info(`Saved first-party dependency stats to ${outputPath}`)
