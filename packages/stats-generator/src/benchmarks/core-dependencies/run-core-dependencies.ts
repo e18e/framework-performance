@@ -40,7 +40,7 @@ function countCompiledDependencies(
   }
 }
 
-export function runFrameworkDependencies(
+export function runCoreDependencies(
   starterPackageName: string,
   { frameworkPackage, name }: FrameworkConfig,
 ) {

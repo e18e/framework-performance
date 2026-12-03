@@ -1,4 +1,4 @@
-import { runFrameworkDependencies } from '../benchmarks/framework-dependencies/run-framework-dependencies.ts'
+import { runCoreDependencies } from '../benchmarks/core-dependencies/run-core-dependencies.ts'
 import {
   getBenchmarkContext,
   requireMeasurements,
@@ -11,10 +11,10 @@ function main() {
     project: 'starter',
   })
   requireMeasurements(framework, ['dependencyCounts'])
-  const dependencyCounts = runFrameworkDependencies(packageName, framework)
+  const dependencyCounts = runCoreDependencies(packageName, framework)
 
   writeJsonFile(
-    benchmarkOutputPath(packageName, 'framework-dependency-stats.json'),
+    benchmarkOutputPath(packageName, 'core-dependency-stats.json'),
     { dependencyCounts },
   )
 }
@@ -22,6 +22,6 @@ function main() {
 try {
   main()
 } catch (error) {
-  console.error('Framework dependency scan failed:', error)
+  console.error('Core dependency scan failed:', error)
   process.exit(1)
 }

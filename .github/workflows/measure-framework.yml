@@ -278,11 +278,11 @@ jobs:
           (npx @e18e/cli@0.5.0 analyze --json || true) |
             node ../stats-generator/src/scripts/format-e18e-stats.ts e18e-stats.json
 
-      - name: Collect framework dependency stats
+      - name: Collect core dependency stats
         if: contains(matrix.framework.measurements, 'dependencyCounts')
         env:
           FRAMEWORK_NAME: ${{ matrix.framework.name }}
-        run: node packages/stats-generator/src/run-benchmarks-scripts/run-framework-dependency-scan.ts "$FRAMEWORK_NAME"
+        run: node packages/stats-generator/src/run-benchmarks-scripts/run-core-dependency-scan.ts "$FRAMEWORK_NAME"
 
       - name: Collect first-party dependency stats
         if: contains(matrix.framework.measurements, 'dependencyCounts')
@@ -301,7 +301,7 @@ jobs:
           name: e18e-stats-${{ matrix.framework.name }}
           path: |
             packages/${{ matrix.framework.package }}/e18e-stats.json
-            packages/${{ matrix.framework.package }}/framework-dependency-stats.json
+            packages/${{ matrix.framework.package }}/core-dependency-stats.json
             packages/${{ matrix.framework.package }}/first-party-dependency-stats.json
           retention-days: 1
           if-no-files-found: error
