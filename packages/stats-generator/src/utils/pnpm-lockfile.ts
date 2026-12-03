@@ -87,3 +87,30 @@ export function collectReachablePackages(
   }
   return packageKeys
 }
+
+/**
+ * Counts the package versions pulled in by the given direct dependencies of
+ * the starter, not counting those dependencies themselves. Without `roots`, it
+ * starts from every direct dependency.
+ */
+export function countTransitiveDependencies(
+  lockfileContent: string,
+  roots?: string[],
+): number {
+  const lockfile = parseStarterLockfile(lockfileContent)
+  const direct = {
+    ...lockfile.importer.devDependencies,
+    ...lockfile.importer.dependencies,
+  }
+  const rootKeys = (roots ?? Object.keys(direct)).map((name) => {
+    const resolved = direct[name]
+    if (!resolved) {
+      throw new Error(`${name} is not a direct dependency in the lockfile`)
+    }
+    return `${name}@${resolved.version}`
+  })
+  const rootPackageKeys = new Set(rootKeys.map(toPackageKey))
+  return [...collectReachablePackages(lockfile, rootKeys)].filter(
+    (key) => !rootPackageKeys.has(key),
+  ).length
+}

@@ -5,8 +5,8 @@ import { readJsonFile } from '../../utils/files.ts'
 import type { PackageJson } from '../../types.ts'
 import {
   collectReachablePackages,
+  countTransitiveDependencies,
   parseStarterLockfile,
-  toPackageKey,
   type DependencySection,
 } from '../../utils/pnpm-lockfile.ts'
 
@@ -101,16 +101,13 @@ export function getFirstPartyDependencyStats(
   const { importer } = lockfile
 
   const roots: string[] = []
-  const directPackageKeys = new Set<string>()
   for (const section of DEPENDENCY_SECTIONS) {
     for (const [name, specifier] of Object.entries(manifest[section] ?? {})) {
       const resolved = importer[section]?.[name]
       if (!resolved || resolved.specifier !== specifier) {
         throw new Error(`Lockfile is out of sync for ${section}.${name}`)
       }
-      const snapshotKey = `${name}@${resolved.version}`
-      roots.push(snapshotKey)
-      directPackageKeys.add(toPackageKey(snapshotKey))
+      roots.push(`${name}@${resolved.version}`)
     }
   }
 
@@ -141,11 +138,11 @@ export function getFirstPartyDependencyStats(
       ).length,
       unit: 'count',
     },
-    // Every package version the direct dependencies pull in, not counting the
-    // direct dependencies themselves.
     transitiveDependencyCount: {
-      value: [...packageKeys].filter((key) => !directPackageKeys.has(key))
-        .length,
+      value: countTransitiveDependencies(lockfileContent, [
+        ...Object.keys(manifest.dependencies ?? {}),
+        ...Object.keys(manifest.devDependencies ?? {}),
+      ]),
       unit: 'count',
     },
   }
