@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { DependencyCountBenchmark } from '@framework-performance/results/benchmark-schemas'
 import { writeJsonFile } from '../utils/files.ts'
+import { countTransitiveDependencies } from '../utils/pnpm-lockfile.ts'
 
 export const e18eStats = z
   .object({
@@ -45,6 +46,17 @@ export const e18eStats = z
   )
 
 if (import.meta.main) {
-  const stats = e18eStats.parse(JSON.parse(readFileSync(0, 'utf8')))
-  writeJsonFile(process.argv[2], stats)
+  const { dependencyCounts } = e18eStats.parse(
+    JSON.parse(readFileSync(0, 'utf8')),
+  )
+  // Runs from the starter package directory, next to its lockfile.
+  const starterTransitive =
+    DependencyCountBenchmark.shape.starterTransitive.parse({
+      value: countTransitiveDependencies(
+        readFileSync('pnpm-lock.yaml', 'utf8'),
+      ),
+    })
+  writeJsonFile(process.argv[2], {
+    dependencyCounts: { ...dependencyCounts, starterTransitive },
+  })
 }
