@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FrameworkConfig, PackageJson } from '../../types.ts'
 import { packagesDir } from '../../utils/paths.ts'
+import { countTransitiveDependencies } from '../../utils/pnpm-lockfile.ts'
 import { countAstroCompiledDependencies } from './count-astro-compiled-dependencies.ts'
 import { countNextCompiledDependencies } from './count-next-compiled-dependencies.ts'
 import { countNuxtCompiledDependencies } from './count-nuxt-compiled-dependencies.ts'
@@ -65,6 +66,16 @@ export function runCoreDependencies(
     },
     coreProd: {
       value: Object.keys(packageJson.dependencies ?? {}).length,
+      unit: 'count',
+    },
+    coreTransitive: {
+      value: countTransitiveDependencies(
+        readFileSync(
+          join(packagesDir, starterPackageName, 'pnpm-lock.yaml'),
+          'utf-8',
+        ),
+        [frameworkPackage],
+      ),
       unit: 'count',
     },
   }
