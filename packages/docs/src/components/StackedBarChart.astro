@@ -119,6 +119,7 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
 </style>
 <script>
   import {
+    barX,
     rect,
     defineChart,
     mountChart,
@@ -226,18 +227,15 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
               .filter((d) => d.value > 0)
               .map((d) =>
                 decorative(
-                  rect([d], {
+                  // barX only insets the band axis, so segments keep their
+                  // full width and match the comparison bars' height.
+                  barX([d], {
                     x1: 'start',
                     x2: 'end',
                     y: 'name',
                     fill: d.color,
                     inset: SHARED_BAR_INSET,
-                    radius: [
-                      d.start === 0 ? 8 : 0,
-                      d.end === d.total ? 8 : 0,
-                      d.end === d.total ? 8 : 0,
-                      d.start === 0 ? 8 : 0,
-                    ],
+                    radius: 8,
                   }),
                 ),
               ),
