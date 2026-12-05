@@ -25,10 +25,16 @@ export const frameworksConfig = [
     name: 'baseline-html',
     displayName: 'Baseline HTML',
     frameworkPackage: 'node',
-    measurements: ['ssrThroughput', 'ssrLoad'],
+    measurements: [
+      'ssrThroughput',
+      'ssrLoad',
+      'ssrLighthouse',
+      'ssrInitialLoad',
+    ],
     app: {
       package: 'app-baseline-html',
       serveScript: 'baseline-html.ts',
+      fullDocumentNavigation: true,
       buildScript: 'build',
       buildOutputDir: '.',
     },
