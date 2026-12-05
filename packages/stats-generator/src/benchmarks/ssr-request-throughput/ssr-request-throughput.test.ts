@@ -69,7 +69,12 @@ test(
       const requestEnded = once(request, 'end')
 
       // SvelteKit's Node adapter resumes unconsumed requests after responding.
-      response.once('finish', () => request.resume())
+      response.once('finish', () => {
+        const onClose = () => request.destroy()
+        request.socket.once('close', onClose)
+        request.once('end', () => request.socket.off('close', onClose))
+        request.resume()
+      })
       response.end('<table>✓</table>')
       await Promise.all([response.await, requestEnded])
 

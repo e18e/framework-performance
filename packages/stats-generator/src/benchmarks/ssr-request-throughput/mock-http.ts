@@ -7,7 +7,14 @@ export class IncomingMessage extends Readable {
   httpVersionMinor = 1
   complete = true
   connection: unknown
-  socket: Record<string, unknown> = {}
+  socket = {
+    once(_event: string, _listener: () => void) {
+      return this
+    },
+    off(_event: string, _listener: () => void) {
+      return this
+    },
+  }
   headers: Record<string, string> = {}
   trailers: Record<string, string> = {}
   method = 'GET'

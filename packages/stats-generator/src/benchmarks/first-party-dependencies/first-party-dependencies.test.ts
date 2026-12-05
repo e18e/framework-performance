@@ -85,6 +85,8 @@ test('counts the first-party graph within the starter lockfile', () => {
       productionDependencyCount: { value: 1, unit: 'count' },
       developmentDependencyCount: { value: 1, unit: 'count' },
       duplicateDependencyCount: { value: 1, unit: 'count' },
+      // peer, both versions of shared, and optional; framework-tool is direct.
+      transitiveDependencyCount: { value: 4, unit: 'count' },
     },
   )
 })
