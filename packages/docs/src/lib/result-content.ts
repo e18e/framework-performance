@@ -135,7 +135,7 @@ export function prepareRuntimeResult(result: BenchmarkResult) {
       meta?.csrLighthouse && formatLighthouse(meta.csrLighthouse),
     initialLoad: result.ssrInitialLoad,
     serverSideRendered:
-      meta?.ssrLighthouse && formatLighthouse(meta.ssrLighthouse),
+      result.ssrLighthouse && formatLighthouse(result.ssrLighthouse),
   }
 }
 

@@ -3,6 +3,7 @@ import { createServer } from 'node:http'
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
 import { testData } from '../../../testdata/src/ssr.ts'
 import {
+  renderBaselineDetailHtml,
   renderBaselineHtml,
   renderInitialLoadHtml,
 } from '../benchmarks/shared/baseline-html.ts'
@@ -16,8 +17,15 @@ const initialLoadCss = readFileSync(
   'utf-8',
 )
 
+// The table rows link to /server-side-rendered/<uuid>.
+const detailPath = new RegExp(
+  `^${measurementsConfig.ssrLighthouse.path}/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$`,
+  'i',
+)
+
 const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url ?? '/', 'http://localhost')
+  const detailId = pathname.match(detailPath)?.[1]
 
   // Serve each path a measurement requests; anything else is a 404.
   let html: string
@@ -29,6 +37,10 @@ const server = createServer(async (req, res) => {
       html = renderInitialLoadHtml(initialLoadCss)
       break
     default:
+      if (detailId) {
+        html = renderBaselineDetailHtml(detailId)
+        break
+      }
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
       res.end('Not Found')
       return
