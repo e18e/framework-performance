@@ -28,7 +28,10 @@ const { title, metric = LIGHTHOUSE_INTERACTION } = Astro.props
     {
       metric.parts.map(({ label, color }) => (
         <li>
-          <span class="swatch" style={`background: ${color}`} />
+          <span
+            class="swatch"
+            style={`background: color-mix(in srgb, ${color} 40%, transparent); border: 1px solid ${color}`}
+          />
           {label}
         </li>
       ))

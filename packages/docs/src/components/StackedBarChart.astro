@@ -27,7 +27,9 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
       <ul class="legend" aria-label="Chart series">
         {series.map((item) => (
           <li>
-            <span style={`background: ${item.color}`} />
+            <span
+              style={`background: color-mix(in srgb, ${item.color} 40%, transparent); border-color: ${item.color}`}
+            />
             {item.label}
           </li>
         ))}
@@ -114,7 +116,7 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
     width: 0.8rem;
     height: 0.8rem;
     border-radius: 2px;
-    border: 1px solid var(--ft-border);
+    border: 1px solid;
   }
 </style>
 <script>
@@ -231,8 +233,8 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
                     x2: 'end',
                     y: 'name',
                     fill: d.color,
-                    fillOpacity: 0.4,
-                    stroke: d.color,
+                    fillOpacity: 0.2,
+                    stroke: `color-mix(in srgb, ${d.color} 60%, transparent)`,
                     strokeWidth: 1,
                     inset: SHARED_BAR_INSET,
                     radius: 6,
