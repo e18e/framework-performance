@@ -133,7 +133,7 @@ export function prepareRuntimeResult(result: BenchmarkResult) {
       meta?.ssrLoadRouterLinks && formatLoad(meta.ssrLoadRouterLinks),
     clientSideRendered:
       meta?.csrLighthouse && formatLighthouse(meta.csrLighthouse),
-    initialLoad: meta?.ssrInitialLoad,
+    initialLoad: result.ssrInitialLoad,
     serverSideRendered:
       meta?.ssrLighthouse && formatLighthouse(meta.ssrLighthouse),
   }

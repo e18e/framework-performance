@@ -369,6 +369,7 @@ export const HTMLBaselineBenchmarkResult = z.object({
   // Benchmarks
   ssrThroughput: SSRThroughputBenchmark.optional(),
   ssrLoad: SSRLoadBenchmark.optional(),
+  ssrInitialLoad: SSRInitialLoadBenchmark.optional(),
 
   // Comes from packages/results/src/measurements-config.ts so leave as flexible type as this can change and is only needed as record
   configuration: z.record(z.string(), z.unknown()),
