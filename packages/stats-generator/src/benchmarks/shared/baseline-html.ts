@@ -54,6 +54,10 @@ export function renderInitialLoadHtml(css: string): string {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ecosystem Performance</title><style>${css}</style></head><body><main class="performance-page"><div class="performance-content"><p class="performance-eyebrow">Ecosystem Performance</p><h1>Small steps. Faster experiences.</h1><p class="performance-intro">A healthier JavaScript ecosystem starts with the essentials. Explore three ways to make your projects lighter, faster, and easier to maintain.</p><ul class="performance-cards">${cards}</ul></div></main></body></html>`
 }
 
+export function renderBaselineDetailHtml(id: string): string {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Baseline HTML Detail</title></head><body><p id="detail-id">${id}</p></body></html>`
+}
+
 let initialLoadCss: Promise<string> | undefined
 
 function readInitialLoadCss() {
@@ -90,17 +94,25 @@ const baselineRoutes = new Map<string, () => Promise<BaselineHtmlResponse>>([
   ],
 ])
 
+// The row links on the SSR table lead to /server-side-rendered/<uuid>.
+const detailPath = new RegExp(
+  `^${measurementsConfig.ssrLighthouse.path}/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$`,
+  'i',
+)
+
 export async function respondBaselineHtml(
   url: string,
 ): Promise<BaselineHtmlResponse> {
   const { pathname } = new URL(url, 'http://localhost')
   const route = baselineRoutes.get(pathname)
-  if (!route) {
-    return {
-      status: 404,
-      contentType: 'text/plain; charset=utf-8',
-      body: 'Not Found',
-    }
+  if (route) return route()
+
+  const detailId = pathname.match(detailPath)?.[1]
+  if (detailId) return html(renderBaselineDetailHtml(detailId))
+
+  return {
+    status: 404,
+    contentType: 'text/plain; charset=utf-8',
+    body: 'Not Found',
   }
-  return route()
 }

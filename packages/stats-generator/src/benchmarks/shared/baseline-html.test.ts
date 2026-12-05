@@ -27,8 +27,25 @@ test('baseline serves the three-card page with the shared stylesheet on the init
   assert.ok(response.body.includes(`<style>${css}</style>`))
 })
 
+test('baseline serves a detail page for each table row link', async () => {
+  const table = await respondBaselineHtml(measurementsConfig.ssrLighthouse.path)
+  const href = table.body.match(/<a href="([^"]+)">View →<\/a>/)?.[1]
+  assert.ok(href)
+  const response = await respondBaselineHtml(href)
+  assert.equal(response.status, 200)
+  assert.match(response.contentType, /^text\/html/)
+  const id = href.split('/').at(-1)
+  assert.ok(response.body.includes(`<p id="detail-id">${id}</p>`))
+})
+
 test('baseline returns 404 for paths no measurement uses', async () => {
-  for (const path of ['/', '/server-side-rendered-plain-links', '/missing']) {
+  for (const path of [
+    '/',
+    '/server-side-rendered-plain-links',
+    '/server-side-rendered/not-an-id',
+    '/server-side-rendered/',
+    '/missing',
+  ]) {
     const response = await respondBaselineHtml(path)
     assert.equal(response.status, 404, path)
   }
