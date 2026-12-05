@@ -360,6 +360,8 @@ export const HTMLBaselineBenchmarkResult = z.object({
     app: Project,
   }),
   runner: z.string(),
+  // Lighthouse timings are only compared between runs on the same browser
+  browserVersion: z.string().optional(),
 
   // For HTML Baseline this is Node Version it is using
   frameworkVersion: z.string(),
@@ -370,6 +372,8 @@ export const HTMLBaselineBenchmarkResult = z.object({
   // Benchmarks
   ssrThroughput: SSRThroughputBenchmark.optional(),
   ssrLoad: SSRLoadBenchmark.optional(),
+  ssrLighthouse: SSRLighthouseBenchmark.optional(),
+  ssrInitialLoad: SSRInitialLoadBenchmark.optional(),
 
   // Comes from packages/results/src/measurements-config.ts so leave as flexible type as this can change and is only needed as record
   configuration: z.record(z.string(), z.unknown()),
