@@ -1,0 +1,333 @@
+---
+import { SHARED_CHART_HEIGHT } from '../../lib/chart'
+import { baselineYearChartData } from '../../lib/prepare-chart'
+import { formatBaselineStatus } from '../../lib/prepare-table'
+
+interface Props {
+  title?: string
+}
+
+const { title = 'Baseline year by framework' } = Astro.props
+
+const rows = baselineYearChartData.map((row) => ({
+  name: row.name,
+  version: row.version,
+  year: row.year,
+  status: formatBaselineStatus(row.status, row.features),
+  features: row.features,
+  note:
+    row.year != null
+      ? null
+      : row.features === 0
+        ? 'No features detected'
+        : 'No Baseline year',
+}))
+
+const chartPayload = JSON.stringify({ title, rows })
+---
+
+<figure class="baseline-chart">
+  <div
+    class="baseline-chart-wrapper"
+    data-baseline={chartPayload}
+    style={`--chart-height: ${SHARED_CHART_HEIGHT}px`}
+  >
+    <div class="baseline-chart-host"></div>
+    <div class="baseline-logo-layer" aria-hidden="true"></div>
+    <div class="sr-only">
+      <table aria-label={`${title} data`}>
+        <caption>{title} data</caption>
+        <thead>
+          <tr>
+            <th scope="col">Framework</th>
+            <th scope="col">Baseline year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr>
+                <th scope="row">{row.name}</th>
+                <td>{row.year ?? row.note}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .baseline-chart {
+    width: 100%;
+  }
+
+  .baseline-chart-wrapper {
+    position: relative;
+    width: 100%;
+    min-height: var(--chart-height);
+    color: var(--ft-text, #1f2933);
+  }
+
+  .baseline-chart-wrapper :global(.ts-chart:focus:not(:focus-visible)) {
+    outline: none;
+  }
+
+  .baseline-chart-host {
+    position: relative;
+    z-index: 2;
+  }
+
+  .baseline-logo-layer {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .baseline-chart-wrapper :global(.baseline-logo) {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    transform: translate(-100%, -50%);
+  }
+
+  .baseline-chart-wrapper :global(.baseline-logo-fallback) {
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+  }
+</style>
+
+<script>
+  import {
+    barX,
+    defineChart,
+    dot,
+    mountChart,
+    text,
+    type ChartHost,
+    type ChartRenderContext,
+  } from '@tanstack/charts'
+  import { scaleBand } from '@tanstack/charts/scales/band'
+  import { scaleLinear } from '@tanstack/charts/scales/linear'
+  import { tooltip } from '@tanstack/charts/tooltip'
+  import { SHARED_CHART_HEIGHT, getFrameworkLogoSource } from '../../lib/chart'
+  import {
+    highlightedGray,
+    lineChartGrid,
+    primaryGray,
+  } from '../../lib/chart-styles'
+
+  interface Row {
+    name: string
+    version?: string
+    year: number | null
+    status: string
+    features: number
+    note: string | null
+  }
+  interface Payload {
+    title: string
+    rows: Row[]
+  }
+  type RenderContext = ChartRenderContext<Row, number, string>
+
+  const LOGO_SIZE = 20
+  const LOGO_MARGIN = LOGO_SIZE + 16
+  const hosts = new WeakMap<HTMLElement, ChartHost<Row, number, string>>()
+
+  function getCssVar(name: string, fallback: string) {
+    return (
+      getComputedStyle(document.documentElement)
+        .getPropertyValue(name)
+        .trim() || fallback
+    )
+  }
+
+  function renderLogoLayer(wrapper: HTMLElement, names: string[]) {
+    const layer = wrapper.querySelector<HTMLElement>('.baseline-logo-layer')!
+    layer.style.visibility = 'hidden'
+    layer.replaceChildren(
+      ...names.map((name) => {
+        const source = getFrameworkLogoSource(name)
+        if (source == null) {
+          const fallback = document.createElement('span')
+          fallback.className = 'baseline-logo baseline-logo-fallback'
+          fallback.textContent = name.slice(0, 1) || '?'
+          fallback.title = name
+          return fallback
+        }
+        const logo = document.createElement('img')
+        logo.className = 'baseline-logo'
+        logo.src = source
+        logo.alt = name
+        logo.title = name
+        logo.width = LOGO_SIZE
+        logo.height = LOGO_SIZE
+        return logo
+      }),
+    )
+    return layer
+  }
+
+  function positionLogos(
+    layer: HTMLElement,
+    names: string[],
+    { scene }: RenderContext,
+  ) {
+    const yScale = scene.scales.y
+    if (!yScale) return
+    Array.from(layer.children).forEach((child, index) => {
+      const logo = child as HTMLElement
+      logo.style.top = `${yScale.map(names[index])}px`
+      logo.style.left = `${scene.chart.x - 8}px`
+    })
+    layer.style.visibility = 'visible'
+  }
+
+  function initChart(wrapper: HTMLElement) {
+    let payload: Payload
+    try {
+      payload = JSON.parse(wrapper.dataset.baseline ?? '') as Payload
+    } catch (e) {
+      console.warn('[BaselineYearChart] Invalid chart data:', e)
+      return
+    }
+
+    const { rows } = payload
+    if (rows.length === 0) return
+
+    const years = rows.flatMap((row) => (row.year != null ? [row.year] : []))
+    const minYear = Math.min(...years) - 1
+    const maxYear = Math.max(...years) + 1
+    const yearTicks = Array.from(
+      { length: maxYear - minYear + 1 },
+      (_, index) => minYear + index,
+    )
+    const withYear = rows.filter((row) => row.year != null)
+    const withoutYear = rows.filter((row) => row.year == null)
+
+    const mutedColor = getCssVar('--ft-muted', '#697586')
+    const names = rows.map((row) => row.name)
+    const logoLayer = renderLogoLayer(wrapper, names)
+
+    const definition = defineChart({
+      margin: { left: LOGO_MARGIN, top: 12, right: 24, bottom: 32 },
+      focusRing: false,
+      marks: [
+        barX(withYear, {
+          x1: () => minYear,
+          x2: (row) => row.year!,
+          y: 'name',
+          fill: primaryGray,
+          fillOpacity: 0.4,
+          maxThickness: 2,
+        }),
+        dot(withYear, {
+          id: 'years',
+          x: (row) => row.year!,
+          y: 'name',
+          r: 7,
+          fill: primaryGray,
+          states: [
+            {
+              when: { focus: 'primary' },
+              style: { fill: highlightedGray },
+            },
+          ],
+        }),
+        text(withYear, {
+          x: (row) => row.year!,
+          y: 'name',
+          text: (row) => String(row.year),
+          fill: mutedColor,
+          fontWeight: 600,
+          anchor: 'start',
+          dx: 14,
+        }),
+        text(withoutYear, {
+          x: () => minYear,
+          y: 'name',
+          text: (row) => row.note ?? '',
+          fill: mutedColor,
+          fontWeight: 600,
+          anchor: 'start',
+          dx: 4,
+        }),
+      ],
+      scales: {
+        x: {
+          scale: () => scaleLinear().domain([minYear, maxYear]),
+          grid: lineChartGrid(),
+          axis: {
+            ticks: { values: yearTicks, format: (value) => String(value) },
+          },
+        },
+        y: {
+          scale: () => scaleBand<string>().domain(names).padding(0.18),
+          axis: false,
+        },
+      },
+      tooltip: {
+        use: tooltip,
+        content: (points) => {
+          const row = points[0]!.datum
+          return {
+            title: row.version ? `${row.name}: v${row.version}` : row.name,
+            rows: [
+              {
+                label: 'Year',
+                value: row.year != null ? String(row.year) : (row.note ?? '—'),
+              },
+              { label: 'Baseline', value: row.status },
+              { label: 'Features', value: row.features.toLocaleString() },
+            ],
+          }
+        },
+      },
+    })
+
+    const options = {
+      definition,
+      height: SHARED_CHART_HEIGHT,
+      ariaLabel: `${payload.title}. Dot plot; a data table follows.`,
+      onRender: (context: RenderContext) => {
+        positionLogos(logoLayer, names, context)
+      },
+    }
+
+    const existing = hosts.get(wrapper)
+    if (existing) {
+      existing.update(options)
+    } else {
+      hosts.set(
+        wrapper,
+        mountChart(
+          wrapper.querySelector<HTMLElement>('.baseline-chart-host')!,
+          options,
+        ),
+      )
+    }
+  }
+
+  function initCharts() {
+    document
+      .querySelectorAll<HTMLElement>('.baseline-chart-wrapper')
+      .forEach(initChart)
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCharts)
+  } else {
+    initCharts()
+  }
+
+  new MutationObserver(() => requestAnimationFrame(initCharts)).observe(
+    document.documentElement,
+    { attributeFilter: ['class', 'data-theme'], attributes: true },
+  )
+</script>

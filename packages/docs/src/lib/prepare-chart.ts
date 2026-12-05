@@ -164,6 +164,27 @@ export const initialLoadChartData = ssrRequestThroughputStats.flatMap(
   },
 )
 
+/**
+ * Latest Baseline year per framework, oldest first. Frameworks without a year
+ * sort last; `features: 0` means no web platform features were detected.
+ */
+export const baselineYearChartData = starterStats
+  .flatMap((framework) => {
+    const baseline = framework.browserBaseline
+    if (baseline == null) return []
+    const features = baseline.baselineFeatureCount.value
+    return [
+      {
+        name: framework.name,
+        version: framework.frameworkVersion,
+        status: baseline.baselineStatus,
+        year: features === 0 ? null : baseline.baselineYear,
+        features,
+      },
+    ]
+  })
+  .sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity))
+
 export type DependencySource =
   'frameworkDependencies' | 'firstPartyDependencies'
 
