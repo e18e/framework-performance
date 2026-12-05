@@ -51,3 +51,7 @@ export function renderInitialLoadHtml(css: string): string {
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ecosystem Performance</title><style>${css}</style></head><body><main class="performance-page"><div class="performance-content"><p class="performance-eyebrow">Ecosystem Performance</p><h1>Small steps. Faster experiences.</h1><p class="performance-intro">A healthier JavaScript ecosystem starts with the essentials. Explore three ways to make your projects lighter, faster, and easier to maintain.</p><ul class="performance-cards">${cards}</ul></div></main></body></html>`
 }
+
+export function renderBaselineDetailHtml(id: string): string {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Baseline HTML Detail</title></head><body><p id="detail-id">${id}</p></body></html>`
+}
