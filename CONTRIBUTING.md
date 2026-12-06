@@ -2,6 +2,8 @@
 
 The Framework Performance project is part of the e18e.dev community. Want to get involved? Head to our Discord at https://chat.e18e.dev. If you're keen to contribute to the project and get stuck straight into code, we have an open list of good first issues in our GitHub repo: [Good First Issues](https://github.com/e18e/framework-performance/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22). We keep this list updated and add new issues every week. It's one of the easiest ways to get involved and help push the project forward.
 
+We follow the [Human Voice policy](./AI_POLICY.md) for AI-assisted contributions.
+
 ## Where to Start
 
 The Framework Performance project has a few different areas which you can contribute to: See the [Adding a New Benchmark](./CONTRIBUTING.md#adding-a-new-benchmark) section below for details on the process. PRs that add a new benchmark without following the linked instructions will be rejected.
