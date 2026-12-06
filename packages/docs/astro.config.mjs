@@ -23,6 +23,7 @@ export default defineConfig({
         { label: 'Dev Time', link: '/dev-time/' },
         { label: 'Run Time', link: '/run-time/' },
         { label: 'Core Web Vitals', link: '/core-web-vitals/' },
+        { label: 'Baseline', link: '/baseline/' },
         {
           label: 'Frameworks',
           collapsed: true,
