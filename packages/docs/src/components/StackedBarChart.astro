@@ -229,8 +229,6 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
               .filter((d) => d.value > 0)
               .map((d) =>
                 decorative(
-                  // barX only insets the band axis, so segments sit flush
-                  // while keeping the comparison bars' height.
                   barX([d], {
                     x1: 'start',
                     x2: 'end',
