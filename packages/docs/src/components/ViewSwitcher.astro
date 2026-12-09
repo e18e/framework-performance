@@ -148,8 +148,8 @@ const groupName = `view-${Math.random().toString(36).slice(2, 9)}`
     background-color: var(--ft-primary, var(--sl-color-white));
   }
 
-  :root[data-theme='light'] .segment:has(input:checked) {
-    box-shadow: inset 0 0 0 2px #1c1d17;
+  .segment:has(input:checked) {
+    box-shadow: inset 0 -2px 0 currentColor;
   }
 
   .segment:has(input:focus-visible) {
