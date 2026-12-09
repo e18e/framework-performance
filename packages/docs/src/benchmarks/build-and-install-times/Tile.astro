@@ -1,0 +1,17 @@
+---
+import type { ComponentProps } from 'astro/types'
+import OverviewTile from '../../components/OverviewTile.astro'
+import { prepareColdBuildTimeHistory } from '../../lib/prepare-chart'
+import Charts from './FrameworkBuildInstallVersionCharts.astro'
+
+type Props = ComponentProps<typeof Charts>
+
+const { data, valueFormat } = prepareColdBuildTimeHistory(Astro.props.versions)
+---
+
+<OverviewTile
+  label="Cold build time"
+  value={data.at(-1)?.value}
+  format={valueFormat}
+  href="#build-and-install-times"
+/>

@@ -1,0 +1,70 @@
+---
+import { formatValue } from '../lib/chart'
+import type { ChartValueFormat } from '../lib/types'
+
+interface Props {
+  label: string
+  value: number | null | undefined
+  format: ChartValueFormat
+  href: string
+}
+
+const { label, value, format, href } = Astro.props
+---
+
+<li class="overview-tile">
+  <a href={href}>
+    <span class="overview-tile-label">{label}</span>
+    <span class="overview-tile-value">
+      {
+        value == null ? (
+          <>
+            <span aria-hidden="true">—</span>
+            <span class="sr-only">No data</span>
+          </>
+        ) : (
+          formatValue(value, format, { sigFigs: 2 })
+        )
+      }
+    </span>
+  </a>
+</li>
+
+<style>
+  .overview-tile {
+    display: flex;
+  }
+
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 0.75rem 0.625rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background-color: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  a:hover,
+  a:focus-visible {
+    border-color: var(--sl-color-text-accent);
+  }
+
+  .overview-tile-label {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+    line-height: 1.3;
+  }
+
+  .overview-tile-value {
+    margin-top: auto;
+    font-size: var(--sl-text-xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+</style>

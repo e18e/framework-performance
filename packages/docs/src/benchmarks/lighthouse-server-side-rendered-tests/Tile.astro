@@ -1,0 +1,18 @@
+---
+import type { ComponentProps } from 'astro/types'
+import OverviewTile from '../../components/OverviewTile.astro'
+import { prepareLighthouseServerSideRenderedTestsFcpMsHistory } from '../../lib/prepare-chart'
+import Charts from './LighthouseFrameworkServerRenderedVersionCharts.astro'
+
+type Props = ComponentProps<typeof Charts>
+
+const { data, valueFormat } =
+  prepareLighthouseServerSideRenderedTestsFcpMsHistory(Astro.props.versions)
+---
+
+<OverviewTile
+  label="SSR first contentful paint"
+  value={data.at(-1)?.value}
+  format={valueFormat}
+  href="#server-side-rendered-tests-lighthouse"
+/>

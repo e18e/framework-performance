@@ -1,0 +1,19 @@
+---
+import type { ComponentProps } from 'astro/types'
+import OverviewTile from '../../components/OverviewTile.astro'
+import { prepareDevServerStartTimeHistory } from '../../lib/prepare-chart'
+import Charts from './FrameworkDevServerVersionCharts.astro'
+
+type Props = ComponentProps<typeof Charts>
+
+const { data, valueFormat } = prepareDevServerStartTimeHistory(
+  Astro.props.versions,
+)
+---
+
+<OverviewTile
+  label="Dev server startup"
+  value={data.at(-1)?.value}
+  format={valueFormat}
+  href="#dev-server-startup"
+/>
