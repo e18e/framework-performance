@@ -223,11 +223,24 @@ pnpm dlx create-void starter-void --toolchain vite --framework react --starter s
 ### Dependency Counts
 
 - **Core package:** Measures the direct production and development dependencies
-  declared by the framework package itself.
+  declared by the framework package itself, plus the dependencies it ships as
+  compiled, vendored or inlined code.
 - **First-party packages:** Counts the direct dependencies listed in
   `first-party-dependencies.json` and duplicate versions in their resolved graph.
 - **Starter project:** Counts direct dependencies and duplicate versions in the
   full resolved graph, and measures install size.
+
+#### Compiled / Vendored Dependencies
+
+**Compiled / Vendored** counts packages bundled inside the core framework package.
+An app may use only some of them. A package also listed as a direct dependency counts twice in the chart total.
+
+- **Astro** counts package directories in `dist/assets/utils/vendor`.
+- **Next.js** counts packages in `dist/compiled`, including scoped packages, and skips its own `next-*` bundles.
+- **Nuxt** counts packages listed under `inlinedDependencies` in its published `package.json`.
+- **Void** counts unique package names in bundle comments, so it can miss packages without a matching comment.
+
+Frameworks without a counter show zero.
 
 ### Node Modules Size
 
@@ -328,7 +341,7 @@ pnpm dlx create-void starter-void --toolchain vite --framework react --starter s
 
 - Duplicate dependency details come from e18e dependency analysis messages
   collected for each starter package.
-- All dependency counts come from the starter package's `pnpm-lock.yaml`
+- The resolved package counts used here come from the starter package's `pnpm-lock.yaml`
   `packages` entries, which include direct and transitive resolved package
   instances.
 - A duplicate dependency means multiple installed versions of the same package

@@ -8,15 +8,11 @@ import {
   prepareDependencyStackedChart,
 } from '../../lib/prepare-chart'
 
-interface Props {
-  includeCompiled?: boolean
-}
-
 const chart1 = {
   title: 'Core Package Dependencies',
   ...prepareDependencyStackedChart(
     'frameworkDependencies',
-    Astro.props.includeCompiled ? coreDependencySeries : undefined,
+    coreDependencySeries,
   ),
 }
 const chart1Table = prepareCorePackageDependenciesTable(chart1)

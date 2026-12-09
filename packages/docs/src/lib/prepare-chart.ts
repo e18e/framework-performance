@@ -197,7 +197,7 @@ const dependencySeries = dependencySegments.map(withStackColor)
 
 export const coreDependencySeries = [
   ...dependencySegments,
-  { key: 'compiled', label: 'Compiled' },
+  { key: 'compiled', label: 'Compiled / Vendored' },
 ].map(withStackColor)
 
 function dependencyValues(record: ChartMeasurement, source?: DependencySource) {

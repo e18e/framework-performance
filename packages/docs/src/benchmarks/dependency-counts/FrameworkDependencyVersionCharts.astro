@@ -1,5 +1,4 @@
 ---
-import InReview from '../../components/InReview.astro'
 import type { ChartMeasurement } from '../../lib/types'
 import {
   coreDependencySeries,
@@ -16,21 +15,14 @@ interface Props {
 const { versions } = Astro.props
 ---
 
-<InReview test="dependencies">
-  <StackedAreaChart
-    title="Core Package Dependencies"
-    {...prepareDependencyHistoryChart(
-      versions,
-      'frameworkDependencies',
-      coreDependencySeries,
-    )}
-  />
-  <StackedAreaChart
-    slot="fallback"
-    title="Core Package Dependencies"
-    {...prepareDependencyHistoryChart(versions, 'frameworkDependencies')}
-  />
-</InReview>
+<StackedAreaChart
+  title="Core Package Dependencies"
+  {...prepareDependencyHistoryChart(
+    versions,
+    'frameworkDependencies',
+    coreDependencySeries,
+  )}
+/>
 <StackedAreaChart
   title="First-Party Dependencies"
   {...prepareDependencyHistoryChart(versions, 'firstPartyDependencies')}
