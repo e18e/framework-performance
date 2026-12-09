@@ -149,7 +149,10 @@ const groupName = `view-${Math.random().toString(36).slice(2, 9)}`
   }
 
   .segment:has(input:checked) {
-    box-shadow: inset 0 -2px 0 currentColor;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: center bottom 0.3rem;
+    background-repeat: no-repeat;
+    background-size: 1rem 2px;
   }
 
   .segment:has(input:focus-visible) {
