@@ -2,8 +2,8 @@
  * Regenerates the 1200x630 social preview images in `public/og/` from the
  * built site's chart data. Run `pnpm build` first, then `pnpm og`.
  *
- * Text uses the system's Helvetica Neue (falling back to Helvetica/Arial), so
- * the output can differ slightly between operating systems.
+ * Text uses the Inter files in `scripts/fonts/` rather than system fonts, so
+ * the output is the same on every machine, including CI.
  */
 import { Resvg } from '@resvg/resvg-js'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -35,7 +35,11 @@ const C = {
   barHi: '#c1c3c8',
 }
 const STRIPE = ['#ec8f5e', '#f2ca60', '#bece57', '#7bb560']
-const FONT = 'Helvetica Neue, Helvetica, Arial, sans-serif'
+const FONT = 'Inter'
+const fontDir = join(docsDir, 'scripts/fonts')
+const fontFiles = readdirSync(fontDir)
+  .filter((f) => f.endsWith('.ttf'))
+  .map((f) => join(fontDir, f))
 
 type Format = 'mb' | 'ms' | 's' | 'kb' | undefined
 interface Point {
@@ -284,7 +288,7 @@ function frontmatter(file: string) {
 function render(name: string, svg: string) {
   const png = new Resvg(svg, {
     fitTo: { mode: 'width', value: W },
-    font: { loadSystemFonts: true, defaultFontFamily: 'Helvetica Neue' },
+    font: { fontFiles, loadSystemFonts: false, defaultFontFamily: FONT },
   })
     .render()
     .asPng()
