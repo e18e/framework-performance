@@ -219,6 +219,20 @@ jobs:
       - name: Save CI stats
         run: pnpm --filter @framework-performance/stats-generator save:ci-stats "$GITHUB_WORKSPACE/artifacts"
 
+      # A new versions/<version>.json file means a framework version was bumped.
+      - name: Check for new framework versions
+        id: versions
+        run: |
+          if git status --porcelain --untracked-files=all packages/results/data | grep -q '^?? .*/versions/'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Regenerate social preview images
+        if: steps.versions.outputs.changed == 'true'
+        run: |
+          pnpm build:docs
+          pnpm --filter @framework-performance/docs og
+
       - name: Format
         run: pnpm format
 
