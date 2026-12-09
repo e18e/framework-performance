@@ -234,6 +234,13 @@ body {
   --ft-scrollbar-thumb: #000;
 }
 
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
+  border: 1px solid var(--sl-color-gray-3);
+  border-radius: 0.25rem;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 .sl-markdown-content figure:not(figure figure),
 .sl-markdown-content .table-scroll:not(figure *),
 .sl-markdown-content table:not(figure *, .table-scroll *) {
@@ -270,9 +277,24 @@ body {
   }
 }
 
+:root {
+  --ft-font-nav: 'DM Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
 .sl-menu-button,
 mobile-starlight-toc .toggle {
   border-radius: 0 !important;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--ft-link);
+  text-decoration-color: var(--ft-link-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  text-decoration-color: currentColor;
 }
 
 .sl-markdown-content :focus-visible {
@@ -286,6 +308,17 @@ mobile-starlight-toc .toggle {
   --ts-chart-tooltip-shadow: 4px 4px 0 rgb(0 0 0 / 0.18);
   --ts-chart-tooltip-color: var(--sl-color-white);
   --ts-chart-tooltip-font: 400 12px/1.45 var(--ft-font-nav);
+}
+
+.sl-markdown-content figure svg text {
+  font-family: var(--ft-font-nav);
+}
+
+.sl-markdown-content
+  figure
+  :is(.legend, .stacked-area-chart-legend, [data-chart-legend-key]) {
+  font-family: var(--ft-font-nav) !important;
+  font-size: var(--sl-text-xs) !important;
 }
 
 :root {

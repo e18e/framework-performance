@@ -20,6 +20,27 @@ export default defineConfig({
         'Track and compare framework performance metrics across popular meta-frameworks.',
       favicon: '/favicon.svg',
       customCss: ['./src/styles/starlight.css'],
+      head: [
+        {
+          tag: 'link',
+          attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'preconnect',
+            href: 'https://fonts.gstatic.com',
+            crossorigin: true,
+          },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'stylesheet',
+            href: 'https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap',
+          },
+        },
+      ],
       components: {
         Header: './src/components/Header.astro',
         Sidebar: './src/components/Sidebar.astro',
