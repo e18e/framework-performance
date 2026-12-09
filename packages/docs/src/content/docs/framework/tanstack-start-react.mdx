@@ -18,6 +18,12 @@ import SSRThroughputDetails from '../../../benchmarks/server-side-throughput-tes
 import InitialLoadDetails from '../../../benchmarks/initial-load/Details.astro'
 import SSRLoadDetails from '../../../benchmarks/ssr-load-test/Details.astro'
 import SSRRouterLinkLoadDetails from '../../../benchmarks/ssr-router-link-load-test/Details.astro'
+import OverviewTiles from '../../../components/OverviewTiles.astro'
+import DependencyCountsTile from '../../../benchmarks/dependency-counts/Tile.astro'
+import NodeModulesSizeTile from '../../../benchmarks/node-modules-size/Tile.astro'
+import BuildInstallTile from '../../../benchmarks/build-and-install-times/Tile.astro'
+import DevServerStartupTile from '../../../benchmarks/dev-server-startup/Tile.astro'
+import LighthouseServerSideRenderedTile from '../../../benchmarks/lighthouse-server-side-rendered-tests/Tile.astro'
 
 import {
   getRuntimeVersionStats,
@@ -30,6 +36,14 @@ export const tanstackStartStarterVersions = getStarterVersionStats(
 export const tanstackStartRuntimeVersions = getRuntimeVersionStats(
   'app-tanstack-start-react',
 )
+
+<OverviewTiles>
+  <DependencyCountsTile versions={tanstackStartStarterVersions} />
+  <NodeModulesSizeTile versions={tanstackStartStarterVersions} />
+  <BuildInstallTile versions={tanstackStartStarterVersions} />
+  <DevServerStartupTile versions={tanstackStartStarterVersions} />
+  <LighthouseServerSideRenderedTile versions={tanstackStartRuntimeVersions} />
+</OverviewTiles>
 
 ## Dev Time
 
