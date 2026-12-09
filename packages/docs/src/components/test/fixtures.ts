@@ -1,6 +1,8 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import type { ComponentProps } from 'astro/types'
 import ComparisonBarChart from '../ComparisonBarChart.astro'
+import OverviewTile from '../OverviewTile.astro'
+import OverviewTiles from '../OverviewTiles.astro'
 import StatsTable from '../StatsTable.astro'
 import { prepareNodeModulesSizeComparison } from '../../lib/chart-measurements'
 import { frameworks } from './frameworks'
@@ -40,20 +42,65 @@ const statsTable = (): ComponentProps<typeof StatsTable> => ({
   })),
 })
 
-export type FixtureName = 'barChart' | 'statsTable'
+const overviewTiles: ComponentProps<typeof OverviewTile>[] = [
+  {
+    label: 'Starter dependencies',
+    value: 9,
+    format: 'count',
+    href: '#dependency-counts',
+  },
+  {
+    label: 'Node modules size',
+    value: 487.82,
+    format: 'mb',
+    href: '#node-modules-size',
+  },
+  {
+    label: 'Cold build time',
+    value: 4.12,
+    format: 's',
+    href: '#build-and-install-times',
+  },
+  {
+    label: 'Dev server startup',
+    value: 2.03,
+    format: 's',
+    href: '#dev-server-startup',
+  },
+  {
+    label: 'SSR first contentful paint',
+    value: null,
+    format: 'ms',
+    href: '#server-side-rendered-tests-lighthouse',
+  },
+]
+
+export type FixtureName = 'barChart' | 'statsTable' | 'overviewTiles'
 
 type Component = Parameters<AstroContainer['renderToString']>[0]
 
 const fixtures: Record<
   FixtureName,
-  () => { component: Component; props: Record<string, unknown> }
+  (container: AstroContainer) => Promise<{
+    component: Component
+    props?: Record<string, unknown>
+    slots?: Record<string, string>
+  }>
 > = {
-  barChart: () => ({ component: ComparisonBarChart, props: barChart() }),
-  statsTable: () => ({ component: StatsTable, props: statsTable() }),
+  barChart: async () => ({ component: ComparisonBarChart, props: barChart() }),
+  statsTable: async () => ({ component: StatsTable, props: statsTable() }),
+  overviewTiles: async (container) => {
+    const tiles = await Promise.all(
+      overviewTiles.map((props) =>
+        container.renderToString(OverviewTile, { props }),
+      ),
+    )
+    return { component: OverviewTiles, slots: { default: tiles.join('') } }
+  },
 }
 
 export async function renderFixture(name: FixtureName) {
-  const { component, props } = fixtures[name]()
   const container = await AstroContainer.create()
-  return container.renderToString(component, { props })
+  const { component, props, slots } = await fixtures[name](container)
+  return container.renderToString(component, { props, slots })
 }
