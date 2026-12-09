@@ -64,7 +64,6 @@ runtime configuration details are described in Framework Specific Notes.
 | Nuxt           | Vue                                  | Vite (via Nuxt)              | Nitro               |
 | Pracht         | Preact                               | Vite                         | Node adapter        |
 | React Router   | React                                | Vite                         | React Router server |
-| SolidStart     | Solid                                | Vite                         | Nitro               |
 | SvelteKit      | Svelte                               | Vite                         | Node adapter        |
 | TanStack Start | React                                | Vite                         | Nitro               |
 | Void           | React                                | Vite                         | Node.js (Hono)      |
@@ -91,7 +90,6 @@ Current pinned dependencies are listed in each project's `package.json`:
 - [Nuxt](https://github.com/e18e/framework-performance/blob/main/packages/starter-nuxt/package.json)
 - [Pracht](https://github.com/e18e/framework-performance/blob/main/packages/starter-pracht/package.json)
 - [React Router](https://github.com/e18e/framework-performance/blob/main/packages/starter-react-router/package.json)
-- [SolidStart](https://github.com/e18e/framework-performance/blob/main/packages/starter-solid-start/package.json)
 - [SvelteKit](https://github.com/e18e/framework-performance/blob/main/packages/starter-sveltekit/package.json)
 - [TanStack Start (React)](https://github.com/e18e/framework-performance/blob/main/packages/starter-tanstack-start-react/package.json)
 - [Void](https://github.com/e18e/framework-performance/blob/main/packages/starter-void/package.json)
@@ -176,20 +174,6 @@ Installed using the CLI
 
 The generated `Dockerfile` and `.dockerignore` are also removed, as no
 measurement uses them.
-
-#### SolidStart
-
-Installed using the CLI. The SolidStart version selected in the generator
-matches the framework version tracked by the starter project.
-
-- Step 1: `pnpm create solid .`
-- Step 2: What type of project would you like to create?: `SolidStart`
-- Step 3: Which version of SolidStart?: `v1 (stable)`
-- Step 4: Use Typescript?: `Yes`
-- Step 5: Which template would you like to use?: `basic`
-- Step 6: Install dependencies: `pnpm install`
-
-The SolidStart starter uses `nitro()` without an explicit preset.
 
 #### TanStack Start (React)
 
@@ -350,7 +334,6 @@ Current pinned dependencies are listed in each project's `package.json`:
 - [Nuxt](https://github.com/e18e/framework-performance/blob/main/packages/app-nuxt/package.json)
 - [Pracht](https://github.com/e18e/framework-performance/blob/main/packages/app-pracht/package.json)
 - [React Router](https://github.com/e18e/framework-performance/blob/main/packages/app-react-router/package.json)
-- [SolidStart](https://github.com/e18e/framework-performance/blob/main/packages/app-solid-start/package.json)
 - [SvelteKit](https://github.com/e18e/framework-performance/blob/main/packages/app-sveltekit/package.json)
 - [TanStack Start (React)](https://github.com/e18e/framework-performance/blob/main/packages/app-tanstack-start-react/package.json)
 - [Void](https://github.com/e18e/framework-performance/blob/main/packages/app-void/package.json)
@@ -359,7 +342,7 @@ Current pinned dependencies are listed in each project's `package.json`:
 ### Framework Specific Notes
 
 - Astro's runtime app uses standalone mode to serve on-demand routes.
-- SolidStart and TanStack Start explicitly select Nitro's `node-server` preset.
+- TanStack Start explicitly selects Nitro's `node-server` preset.
 - TanStack Start's runtime app replaces the global `Response` constructor with
   srvx's `FastResponse` to improve Node.js throughput. Its Dev Time starter keeps
   the generated setup.
@@ -497,7 +480,7 @@ the Chrome trace that Lighthouse records for the interaction step.
   Other combines images, media, fonts, and the remaining resource category.
 - The total includes each resource category once. Lighthouse's third-party row
   overlaps those categories and is excluded from the stacks.
-- Asset compression is enabled for Nuxt, SolidStart, and TanStack Start through
+- Asset compression is enabled for Nuxt and TanStack Start through
   Nitro. Void 1.13+ precompresses client assets by default on Node. Other
   frameworks retain their default production build settings.
 

@@ -53,11 +53,6 @@ export const frameworkBrands: Record<string, FrameworkBrand> = {
     color: { dark: '#4269D0' },
     variant: 'solid',
   },
-  'solid-start': {
-    logo: { dark: '/framework-logos/solid-start.svg' },
-    color: { dark: '#88ABE4', light: '#6F91C9' },
-    variant: 'solid',
-  },
   sveltekit: {
     logo: { dark: '/framework-logos/svelte.svg' },
     color: { dark: '#FF725C', light: '#EF644F' },
@@ -74,6 +69,11 @@ export const frameworkBrands: Record<string, FrameworkBrand> = {
     variant: 'solid',
   },
   // Not benchmarked, but shown in the Core Web Vitals charts.
+  'solid-start': {
+    logo: { dark: '/framework-logos/solid-start.svg' },
+    color: { dark: '#88ABE4', light: '#6F91C9' },
+    variant: 'solid',
+  },
   gatsby: {
     logo: { dark: '/framework-logos/gatsby.svg' },
     color: { dark: '#DAA004', light: '#BA8807' },
@@ -89,6 +89,7 @@ export const frameworkBrands: Record<string, FrameworkBrand> = {
 const brandKeyByDisplayName = new Map<string, string>([
   ...frameworksConfig.map((f) => [f.displayName, f.name] as const),
   ['Nuxt.js', 'nuxt'],
+  ['SolidStart', 'solid-start'],
   ['Gatsby', 'gatsby'],
   ['WordPress', 'wordpress'],
 ])

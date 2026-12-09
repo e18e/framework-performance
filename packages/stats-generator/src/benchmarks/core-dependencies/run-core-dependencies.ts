@@ -26,8 +26,6 @@ function countCompiledDependencies(
       return 0
     case 'react-router':
       return 0
-    case 'solid-start':
-      return 0
     case 'solid':
       return 0
     case 'sveltekit':
