@@ -25,9 +25,12 @@ const { toc } = Astro.locals.starlightRoute
     width: var(--toc-width);
     max-height: calc(100vh - var(--sl-nav-height) - 3rem);
     overflow-y: auto;
-    scrollbar-width: none;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--ft-rule);
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    padding: 0.75rem 0.375rem 0.5rem;
+    border: 1px solid var(--ft-panel-border);
+    border-radius: var(--ft-radius);
+    background-color: var(--ft-panel-bg);
   }
 
   .ft-page-toc :global(h2) {
@@ -93,3 +96,33 @@ const { toc } = Astro.locals.starlightRoute
     color: #000;
   }
 </style>
+
+<script>
+  const toc = document.querySelector<HTMLElement>('.ft-page-toc')
+
+  if (toc) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const keepCurrentInView = () => {
+      const current = toc.querySelector<HTMLElement>('a[aria-current="true"]')
+      if (!current || toc.scrollHeight <= toc.clientHeight) return
+
+      const box = toc.getBoundingClientRect()
+      const link = current.getBoundingClientRect()
+      const margin = 48
+
+      if (link.top >= box.top + margin && link.bottom <= box.bottom - margin)
+        return
+
+      toc.scrollBy({
+        top: link.top - box.top - (box.height - link.height) / 2,
+        behavior: reduceMotion.matches ? 'auto' : 'smooth',
+      })
+    }
+    new MutationObserver(keepCurrentInView).observe(toc, {
+      attributes: true,
+      attributeFilter: ['aria-current'],
+      subtree: true,
+    })
+    keepCurrentInView()
+  }
+</script>
