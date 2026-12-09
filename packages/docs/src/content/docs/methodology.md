@@ -356,6 +356,9 @@ Current pinned dependencies are listed in each project's `package.json`:
 
 - Astro's runtime app uses standalone mode to serve on-demand routes.
 - TanStack Start explicitly selects Nitro's `node-server` preset.
+- Every Run Time benchmark builds Nuxt and TanStack Start with Nitro's public
+  asset compression enabled. Void 1.13+ precompresses client assets by default
+  on Node. Other frameworks retain their default production build settings.
 - TanStack Start's runtime app replaces the global `Response` constructor with
   srvx's `FastResponse` to improve Node.js throughput. Its Dev Time starter keeps
   the generated setup.
@@ -493,9 +496,8 @@ the Chrome trace that Lighthouse records for the interaction step.
   Other combines images, media, fonts, and the remaining resource category.
 - The total includes each resource category once. Lighthouse's third-party row
   overlaps those categories and is excluded from the stacks.
-- Asset compression is enabled for Nuxt and TanStack Start through
-  Nitro. Void 1.13+ precompresses client assets by default on Node. Other
-  frameworks retain their default production build settings.
+- Asset compression follows the Run Time
+  [framework specific notes](#framework-specific-notes).
 
 ### Server Side Throughput Tests
 

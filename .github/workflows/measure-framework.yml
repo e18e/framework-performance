@@ -230,6 +230,8 @@ jobs:
 
       - name: Build app
         working-directory: ./packages/${{ matrix.framework.package }}
+        env:
+          COMPRESS_PUBLIC_ASSETS: 'true'
         run: pnpm build
 
       - name: Run SSR request throughput benchmark
@@ -347,6 +349,8 @@ jobs:
 
       - name: Build app
         working-directory: ./packages/${{ matrix.framework.package }}
+        env:
+          COMPRESS_PUBLIC_ASSETS: 'true'
         run: pnpm build
 
       - name: Run SSR load benchmark
@@ -392,6 +396,8 @@ jobs:
 
       - name: Build app
         working-directory: ./packages/${{ matrix.framework.package }}
+        env:
+          COMPRESS_PUBLIC_ASSETS: 'true'
         run: pnpm build
 
       - name: Run SSR router link load benchmark
@@ -435,6 +441,8 @@ jobs:
 
       - name: Build app
         working-directory: ./packages/${{ matrix.framework.package }}
+        env:
+          COMPRESS_PUBLIC_ASSETS: 'true'
         run: pnpm build
 
       - name: Run client-side rendered benchmark
@@ -478,6 +486,8 @@ jobs:
 
       - name: Build app
         working-directory: ./packages/${{ matrix.framework.package }}
+        env:
+          COMPRESS_PUBLIC_ASSETS: 'true'
         run: pnpm build
 
       - name: Run ssr lighthouse benchmark
