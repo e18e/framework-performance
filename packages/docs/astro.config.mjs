@@ -47,6 +47,7 @@ export default defineConfig({
         PageSidebar: './src/components/PageSidebar.astro',
         TwoColumnContent: './src/components/TwoColumnContent.astro',
         ThemeSelect: './src/components/ThemeToggle.astro',
+        Pagination: './src/components/Pagination.astro',
       },
       routeMiddleware: './src/route-data.ts',
       pagefind: false,
