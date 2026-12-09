@@ -310,19 +310,12 @@ const chartPayload = JSON.stringify({
               x: 'value',
               y: 'name',
               fill: primaryChartColor,
-              fillOpacity: 0.2,
-              stroke: primaryChartColor,
-              strokeOpacity: 0.6,
-              strokeWidth: 1,
               radius: 6,
               inset: SHARED_BAR_INSET,
               states: [
                 {
                   when: { focus: 'primary' },
-                  style: {
-                    fill: highlightedChartColor,
-                    stroke: highlightedChartColor,
-                  },
+                  style: { fill: highlightedChartColor },
                   transition: {
                     type: 'tween',
                     duration: 140,

@@ -27,9 +27,7 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
       <ul class="legend" aria-label="Chart series">
         {series.map((item) => (
           <li>
-            <span
-              style={`background: color-mix(in srgb, ${item.color} 40%, transparent); border-color: ${item.color}`}
-            />
+            <span style={`background: ${item.color}`} />
             {item.label}
           </li>
         ))}
@@ -116,7 +114,6 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
     width: 0.8rem;
     height: 0.8rem;
     border-radius: 2px;
-    border: 1px solid;
   }
 </style>
 <script>
@@ -227,21 +224,20 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
             }),
             ...segments
               .filter((d) => d.value > 0)
-              .map((d) =>
-                decorative(
+              .map((d) => {
+                const leftRadius = d.start === 0 ? 6 : 0
+                const rightRadius = d.end === d.total ? 6 : 0
+                return decorative(
                   barX([d], {
                     x1: 'start',
                     x2: 'end',
                     y: 'name',
                     fill: d.color,
-                    fillOpacity: 0.2,
-                    stroke: `color-mix(in srgb, ${d.color} 60%, var(--ft-text))`,
-                    strokeWidth: 1,
                     inset: SHARED_BAR_INSET,
-                    radius: 6,
+                    radius: [leftRadius, rightRadius, rightRadius, leftRadius],
                   }),
-                ),
-              ),
+                )
+              }),
             decorative(
               text(labels, {
                 x: 'total',
