@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from 'vitest'
 import { page } from 'vitest/browser'
-import { SHARED_CHART_HEIGHT } from '../lib/chart'
+import '../styles/bar-chart.css'
 import './ComparisonBarChart.astro?astro&type=style&index=0&lang.css'
 import { expectNoAxeViolations, render } from './test/browser'
 
@@ -24,12 +24,13 @@ beforeAll(async () => {
   await import('./ComparisonBarChart.astro?astro&type=script&index=0&lang.ts')
 })
 
-test('fills its container width at the fixed chart height', async () => {
+test('fills its container width at the height reserved for six rows', async () => {
+  const height = 6 * 44 + 12
+  const host = chart().querySelector<HTMLElement>('.bar-chart-host')!
+  expect(getComputedStyle(host).height).toBe(`${height}px`)
   for (const width of [1200, 500]) {
     await page.viewport(width, 900)
-    await expect
-      .poll(svgSize)
-      .toEqual({ width: chart().clientWidth, height: SHARED_CHART_HEIGHT })
+    await expect.poll(svgSize).toEqual({ width: chart().clientWidth, height })
   }
   await page.viewport(1200, 900)
 })

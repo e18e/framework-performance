@@ -32,8 +32,9 @@ export function formatValue(
   return prefixPositive && value > 0 ? `+${formatted}` : formatted
 }
 
-/** Every comparison chart shares one height so they don't cause layout shift. */
 export const SHARED_CHART_HEIGHT = 480
+
+export const BAR_BAND_PADDING = 0.18
 
 /** Pixels trimmed from each bar's top and bottom */
 export const SHARED_BAR_INSET = 3
