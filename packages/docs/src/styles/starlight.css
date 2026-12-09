@@ -253,6 +253,23 @@ body {
   border-radius: 0;
 }
 
+.sl-markdown-content table:not(figure *, .table-scroll *) {
+  border: 1px solid var(--ft-panel-border);
+  border-radius: 0;
+
+  & :is(th, td):first-child {
+    padding-inline-start: 1rem;
+  }
+
+  & :is(th, td):last-child {
+    padding-inline-end: 1rem;
+  }
+
+  & tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
 /* Swap paired framework logos with Starlight's theme and keep them aligned. */
 .framework-logo--dark,
 .framework-logo--light {
@@ -295,6 +312,35 @@ mobile-starlight-toc .toggle {
 
 .sl-markdown-content a:not(:where(.not-content *)):hover {
   text-decoration-color: currentColor;
+}
+
+.sl-markdown-content
+  :is(.table-scroll, table:not(figure *, .table-scroll *))
+  thead {
+  background-color: var(--ft-primary);
+}
+
+.sl-markdown-content
+  :is(.table-scroll, table:not(figure *, .table-scroll *))
+  th {
+  color: #000;
+  font-family: var(--ft-font-nav);
+  font-size: var(--sl-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--ft-panel-border);
+}
+
+.sl-markdown-content :is(.table-scroll, table) td {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 50rem) {
+  .sl-markdown-content table:not(figure *, .table-scroll *) {
+    display: table;
+    width: 100%;
+  }
 }
 
 .sl-markdown-content :focus-visible {
