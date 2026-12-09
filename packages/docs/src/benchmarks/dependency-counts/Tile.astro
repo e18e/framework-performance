@@ -1,0 +1,19 @@
+---
+import type { ComponentProps } from 'astro/types'
+import OverviewTile from '../../components/OverviewTile.astro'
+import { prepareDependencyHistoryChart } from '../../lib/prepare-chart'
+import Charts from './FrameworkDependencyVersionCharts.astro'
+
+type Props = ComponentProps<typeof Charts>
+
+const { data, valueFormat } = prepareDependencyHistoryChart(
+  Astro.props.versions,
+)
+---
+
+<OverviewTile
+  label="Starter dependencies"
+  value={data.at(-1)?.total}
+  format={valueFormat}
+  href="#dependency-counts"
+/>

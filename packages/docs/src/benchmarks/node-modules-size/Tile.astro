@@ -1,0 +1,19 @@
+---
+import type { ComponentProps } from 'astro/types'
+import OverviewTile from '../../components/OverviewTile.astro'
+import { prepareNodeModulesSizeHistory } from '../../lib/prepare-chart'
+import Charts from './FrameworkNodeModulesSizeVersionCharts.astro'
+
+type Props = ComponentProps<typeof Charts>
+
+const { data, valueFormat } = prepareNodeModulesSizeHistory(
+  Astro.props.versions,
+)
+---
+
+<OverviewTile
+  label="Node modules size"
+  value={data.at(-1)?.value}
+  format={valueFormat}
+  href="#node-modules-size"
+/>
