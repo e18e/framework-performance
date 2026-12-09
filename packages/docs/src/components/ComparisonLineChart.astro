@@ -97,7 +97,7 @@ const tableLabel = `${title} by ${scaleConfig.label.toLowerCase()}`
   .comparison-line-chart-wrapper :global([data-chart-legend-swatch]) {
     width: 10px !important;
     height: 10px !important;
-    border-radius: 2px !important;
+    border-radius: 0 !important;
   }
 
   .comparison-line-chart-wrapper
@@ -177,11 +177,7 @@ const tableLabel = `${title} by ${scaleConfig.label.toLowerCase()}`
   const visibleSeries = new WeakMap<HTMLElement, readonly string[]>()
 
   function getCssVar(name: string, fallback: string) {
-    return (
-      getComputedStyle(document.documentElement)
-        .getPropertyValue(name)
-        .trim() || fallback
-    )
+    return `var(${name}, ${fallback})`
   }
 
   function getPayload(wrapper: HTMLElement) {
@@ -430,6 +426,6 @@ const tableLabel = `${title} by ${scaleConfig.label.toLowerCase()}`
 
   new MutationObserver(() => requestAnimationFrame(initCharts)).observe(
     document.documentElement,
-    { attributeFilter: ['class', 'data-theme'], attributes: true },
+    { attributeFilter: ['class'], attributes: true },
   )
 </script>

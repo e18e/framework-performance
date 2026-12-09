@@ -161,7 +161,7 @@ const latestChangeLabel = formatLatestChange(latestChange)
     margin-inline: auto;
     padding: 1rem 1rem 0.5rem 0.5rem;
     border: 1px solid var(--ft-border);
-    border-radius: 0.75rem;
+    border-radius: 0;
     background: var(--ft-bg);
     box-shadow: 0 1px 0 rgb(0 0 0 / 4%);
   }
@@ -219,11 +219,7 @@ const latestChangeLabel = formatLatestChange(latestChange)
   const hosts = new WeakMap<HTMLElement, ChartHost<Datum, string, number>>()
   const mobileViewport = window.matchMedia('(max-width: 768px)')
   function css(name: string, fallback: string) {
-    return (
-      getComputedStyle(document.documentElement)
-        .getPropertyValue(name)
-        .trim() || fallback
-    )
+    return `var(${name}, ${fallback})`
   }
   function initChart(wrapper: HTMLElement) {
     let payload: VersionLineChartPayload
@@ -368,6 +364,6 @@ const latestChangeLabel = formatLatestChange(latestChange)
   mobileViewport.addEventListener('change', initCharts)
   new MutationObserver(() => requestAnimationFrame(initCharts)).observe(
     document.documentElement,
-    { attributeFilter: ['class', 'data-theme'], attributes: true },
+    { attributeFilter: ['class'], attributes: true },
   )
 </script>

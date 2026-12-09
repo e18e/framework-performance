@@ -1,23 +1,19 @@
-const chartPaletteSize = 10
-
 export const primaryChartColor = 'var(--ft-chart-primary)'
 export const highlightedChartColor = 'var(--ft-chart-highlight)'
+
+const stackPaletteSize = 4
 
 export function withStackColor<T extends { key: string }>(
   segment: T,
   index: number,
 ) {
-  const seriesNumber = (index % chartPaletteSize) + 1
-  return { ...segment, color: `var(--ft-chart-series-${seriesNumber})` }
+  const stackNumber = (index % stackPaletteSize) + 1
+  return { ...segment, color: `var(--ft-stack-${stackNumber})` }
 }
 
 /** Shared grid, line, and point styling for line charts. */
 export function lineChartGrid() {
-  const stroke =
-    getComputedStyle(document.documentElement)
-      .getPropertyValue('--ft-chart-grid')
-      .trim() || '#d9dee7'
-  return { stroke, strokeOpacity: 1 }
+  return { stroke: 'var(--ft-chart-grid, #d9dee7)', strokeOpacity: 1 }
 }
 
 export const lineChartLineStyle = { strokeWidth: 3 }

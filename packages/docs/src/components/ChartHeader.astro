@@ -1,0 +1,174 @@
+---
+import ChartTitle from './ChartTitle.astro'
+
+interface Props {
+  title?: string
+  descriptionLabel?: string
+  hasDescription?: boolean
+}
+
+const {
+  title,
+  descriptionLabel = 'How this is measured',
+  hasDescription = Astro.slots.has('description'),
+} = Astro.props
+const hasControls = Astro.slots.has('controls')
+const panelId = `chart-info-${Math.random().toString(36).slice(2, 9)}`
+---
+
+<chart-header class="chart-header not-content">
+  <div class="chart-header__row">
+    {
+      (title || hasDescription) && (
+        <div class="chart-header__heading">
+          {title && <ChartTitle>{title}</ChartTitle>}
+          {hasDescription && (
+            <button
+              class="chart-header__toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls={panelId}
+            >
+              {descriptionLabel}
+            </button>
+          )}
+        </div>
+      )
+    }
+    {
+      hasControls && (
+        <div class="chart-header__controls">
+          <slot name="controls" />
+        </div>
+      )
+    }
+  </div>
+  {
+    hasDescription && (
+      <div class="chart-header__panel" id={panelId} inert>
+        <div class="chart-header__panel-inner">
+          <div class="chart-header__panel-body">
+            <slot name="description" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+</chart-header>
+
+<style>
+  .chart-header {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .chart-header__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .chart-header__heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .chart-header__controls {
+    margin-inline-start: auto;
+  }
+
+  .chart-header__toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sl-color-gray-2);
+    font-family: var(--ft-font-nav, inherit);
+    font-size: var(--sl-text-2xs);
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-color: var(--ft-link-underline, currentColor);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .chart-header__toggle:hover,
+  .chart-header__toggle[aria-expanded='true'] {
+    color: var(--sl-color-white);
+    text-decoration-thickness: 2px;
+  }
+
+  .chart-header__toggle:focus-visible {
+    outline: 2px solid var(--ft-focus, var(--sl-color-text-accent));
+    outline-offset: 2px;
+  }
+
+  .chart-header__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.25s ease;
+  }
+
+  .chart-header__panel[data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  .chart-header__panel-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .chart-header__panel-body {
+    margin-top: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--ft-panel-border);
+    background-color: var(--ft-panel-bg);
+    font-size: var(--sl-text-sm);
+  }
+
+  .chart-header__panel-body :global(> :first-child) {
+    margin-top: 0;
+  }
+
+  .chart-header__panel-body :global(> :last-child) {
+    margin-bottom: 0;
+  }
+
+  .chart-header__panel-body :global(* + *) {
+    margin-top: 0.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chart-header__panel {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  class ChartHeader extends HTMLElement {
+    connectedCallback() {
+      const toggle = this.querySelector<HTMLButtonElement>(
+        ':scope > .chart-header__row .chart-header__toggle',
+      )
+      const panel = this.querySelector<HTMLElement>(
+        ':scope > .chart-header__panel',
+      )
+      if (!toggle || !panel) return
+      toggle.onclick = () => {
+        const open = toggle.getAttribute('aria-expanded') !== 'true'
+        toggle.setAttribute('aria-expanded', String(open))
+        panel.toggleAttribute('data-open', open)
+        panel.inert = !open
+      }
+    }
+  }
+
+  if (!customElements.get('chart-header')) {
+    customElements.define('chart-header', ChartHeader)
+  }
+</script>

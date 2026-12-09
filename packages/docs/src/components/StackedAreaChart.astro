@@ -163,14 +163,14 @@ function formatTotal(total: number | null) {
     flex-shrink: 0;
     width: 0.75rem;
     height: 0.75rem;
-    border-radius: 2px;
+    border-radius: 0;
     border: 1px solid var(--ft-border);
   }
 
   .stacked-area-chart-empty {
     padding: 1rem;
     border: 1px dashed var(--ft-border);
-    border-radius: 0.5rem;
+    border-radius: 0;
   }
 
   .stacked-area-chart-empty > p {
@@ -225,11 +225,7 @@ function formatTotal(total: number | null) {
   >()
 
   function getCssVar(name: string, fallback: string) {
-    return (
-      getComputedStyle(document.documentElement)
-        .getPropertyValue(name)
-        .trim() || fallback
-    )
+    return `var(${name}, ${fallback})`
   }
 
   function getPayload(wrapper: HTMLElement): StackedAreaChartPayload | null {
@@ -398,6 +394,6 @@ function formatTotal(total: number | null) {
 
   new MutationObserver(() => requestAnimationFrame(initCharts)).observe(
     document.documentElement,
-    { attributeFilter: ['class', 'data-theme'], attributes: true },
+    { attributeFilter: ['class'], attributes: true },
   )
 </script>

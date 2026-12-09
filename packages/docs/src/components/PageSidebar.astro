@@ -1,0 +1,11 @@
+---
+import MobileTableOfContents from '@astrojs/starlight/components/MobileTableOfContents.astro'
+---
+
+{
+  Astro.locals.starlightRoute.toc && (
+    <div class="md:sl-hidden">
+      <MobileTableOfContents />
+    </div>
+  )
+}

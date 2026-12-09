@@ -163,11 +163,7 @@ const chartPayload = JSON.stringify({
   >()
 
   function getCssVar(name: string, fallback: string) {
-    return (
-      getComputedStyle(document.documentElement)
-        .getPropertyValue(name)
-        .trim() || fallback
-    )
+    return `var(${name}, ${fallback})`
   }
 
   function getMedian(values: number[]) {
@@ -310,12 +306,19 @@ const chartPayload = JSON.stringify({
               x: 'value',
               y: 'name',
               fill: primaryChartColor,
-              radius: 6,
+              fillOpacity: 0.9,
+              stroke: primaryChartColor,
+              strokeOpacity: 1,
+              strokeWidth: 1,
+              radius: 0,
               inset: SHARED_BAR_INSET,
               states: [
                 {
                   when: { focus: 'primary' },
-                  style: { fill: highlightedChartColor },
+                  style: {
+                    fill: highlightedChartColor,
+                    stroke: highlightedChartColor,
+                  },
                   transition: {
                     type: 'tween',
                     duration: 140,
@@ -330,7 +333,7 @@ const chartPayload = JSON.stringify({
               y: 'name',
               text: (d) => format(d.value),
               fill: mutedColor,
-              fontWeight: 600,
+              fontWeight: 500,
               anchor: 'start',
               dx: 10,
             }),
@@ -426,6 +429,6 @@ const chartPayload = JSON.stringify({
 
   new MutationObserver(() => requestAnimationFrame(initCharts)).observe(
     document.documentElement,
-    { attributeFilter: ['class', 'data-theme'], attributes: true },
+    { attributeFilter: ['class'], attributes: true },
   )
 </script>

@@ -10,16 +10,28 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Framework Performance',
-      logo: { src: './src/assets/e18e.svg', alt: 'e18e' },
+      logo: {
+        light: './src/assets/e18e-white.svg',
+        dark: './src/assets/e18e-black.svg',
+        alt: 'e18e',
+        replacesTitle: true,
+      },
       description:
         'Track and compare framework performance metrics across popular meta-frameworks.',
       favicon: '/favicon.svg',
       customCss: ['./src/styles/starlight.css'],
+      components: {
+        Header: './src/components/Header.astro',
+        Sidebar: './src/components/Sidebar.astro',
+        PageSidebar: './src/components/PageSidebar.astro',
+        TwoColumnContent: './src/components/TwoColumnContent.astro',
+        ThemeSelect: './src/components/ThemeToggle.astro',
+      },
       routeMiddleware: './src/route-data.ts',
       pagefind: false,
       disable404Route: true,
       sidebar: [
-        { label: 'Overview', link: '/' },
+        { label: 'Home', link: '/' },
         { label: 'Dev Time', link: '/dev-time/' },
         { label: 'Run Time', link: '/run-time/' },
         { label: 'Core Web Vitals', link: '/core-web-vitals/' },
@@ -29,9 +41,14 @@ export default defineConfig({
           collapsed: true,
           items: [{ autogenerate: { directory: 'framework' } }],
         },
-        { label: 'Methodology', link: '/methodology/' },
-        { label: 'Glossary', link: '/glossary/' },
-        { label: 'Impact', link: '/impact/' },
+        {
+          label: 'About',
+          items: [
+            { label: 'Methodology', link: '/methodology/' },
+            { label: 'Glossary', link: '/glossary/' },
+            { label: 'Impact', link: '/impact/' },
+          ],
+        },
       ],
       social: [
         {

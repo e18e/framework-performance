@@ -7,6 +7,7 @@ import {
   type InteractionMetric,
 } from '../../lib/interaction-phases'
 import InteractionChartCaption from './InteractionChartCaption.astro'
+import InteractionChartDescription from './InteractionChartDescription.astro'
 import StackedBarChart from '../../components/StackedBarChart.astro'
 
 interface InteractionBreakdownDatum {
@@ -40,6 +41,7 @@ const chart1Table = prepareInteractionBreakdownTable(chart1)
   ]}
   defaultValue="chart"
 >
+  <InteractionChartDescription slot="description" {metric} />
   <StackedBarChart slot="chart" {...chart1}>
     <InteractionChartCaption slot="caption" {metric} />
   </StackedBarChart>
