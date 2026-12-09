@@ -235,7 +235,7 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
                     y: 'name',
                     fill: d.color,
                     fillOpacity: 0.2,
-                    stroke: `color-mix(in srgb, ${d.color} 60%, transparent)`,
+                    stroke: `color-mix(in srgb, ${d.color} 60%, var(--ft-text))`,
                     strokeWidth: 1,
                     inset: SHARED_BAR_INSET,
                     radius: 6,

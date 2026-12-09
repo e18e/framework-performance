@@ -2,7 +2,7 @@ import {
   INTERACTION_PHASES,
   INTERACTION_WORK_PARTS,
 } from './interaction-phases'
-import { stackGrays } from './chart-styles'
+import { withStackColor } from './chart-styles'
 import { prepareInitialLoadResources } from './initial-load'
 import { getCollection } from 'astro:content'
 import { frameworksConfig } from '@framework-performance/results/frameworks-config'
@@ -143,11 +143,11 @@ const cwvEntries = await getCollection('cwv')
 export type Device = 'desktop' | 'mobile'
 
 export const initialLoadSeries = [
-  { key: 'html', label: 'HTML', color: stackGrays[0] },
-  { key: 'css', label: 'CSS', color: stackGrays[1] },
-  { key: 'js', label: 'JavaScript', color: stackGrays[2] },
-  { key: 'other', label: 'Other', color: stackGrays[3] },
-]
+  { key: 'html', label: 'HTML' },
+  { key: 'css', label: 'CSS' },
+  { key: 'js', label: 'JavaScript' },
+  { key: 'other', label: 'Other' },
+].map(withStackColor)
 
 export const initialLoadChartData = ssrRequestThroughputStats.flatMap(
   (framework) => {
@@ -188,15 +188,17 @@ export const baselineYearChartData = starterStats
 export type DependencySource =
   'frameworkDependencies' | 'firstPartyDependencies'
 
-const dependencySeries = [
-  { key: 'prod', label: 'Production', color: stackGrays[0] },
-  { key: 'dev', label: 'Development', color: stackGrays[1] },
+const dependencySegments = [
+  { key: 'prod', label: 'Production' },
+  { key: 'dev', label: 'Development' },
 ]
 
+const dependencySeries = dependencySegments.map(withStackColor)
+
 export const coreDependencySeries = [
-  ...dependencySeries,
-  { key: 'compiled', label: 'Compiled', color: stackGrays[2] },
-]
+  ...dependencySegments,
+  { key: 'compiled', label: 'Compiled' },
+].map(withStackColor)
 
 function dependencyValues(record: ChartMeasurement, source?: DependencySource) {
   const counts = source ? record[source] : record

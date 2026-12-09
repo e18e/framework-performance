@@ -117,9 +117,9 @@ const chartPayload = JSON.stringify({ title, rows })
   import { tooltip } from '@tanstack/charts/tooltip'
   import { SHARED_CHART_HEIGHT, getFrameworkLogoSource } from '../../lib/chart'
   import {
-    highlightedGray,
+    highlightedChartColor,
     lineChartGrid,
-    primaryGray,
+    primaryChartColor,
   } from '../../lib/chart-styles'
 
   interface Row {
@@ -223,7 +223,7 @@ const chartPayload = JSON.stringify({ title, rows })
           x1: () => minYear,
           x2: (row) => row.year!,
           y: 'name',
-          fill: primaryGray,
+          fill: primaryChartColor,
           fillOpacity: 0.4,
           maxThickness: 2,
         }),
@@ -232,11 +232,11 @@ const chartPayload = JSON.stringify({ title, rows })
           x: (row) => row.year!,
           y: 'name',
           r: 7,
-          fill: primaryGray,
+          fill: primaryChartColor,
           states: [
             {
               when: { focus: 'primary' },
-              style: { fill: highlightedGray },
+              style: { fill: highlightedChartColor },
             },
           ],
         }),

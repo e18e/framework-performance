@@ -145,7 +145,7 @@ const chartPayload = JSON.stringify({
     formatValue,
     getFrameworkLogoSource,
   } from '../lib/chart'
-  import { highlightedGray, primaryGray } from '../lib/chart-styles'
+  import { highlightedChartColor, primaryChartColor } from '../lib/chart-styles'
   import type { ChartDatum, ComparisonChartPayload } from '../lib/types'
 
   type Payload = ComparisonChartPayload & {
@@ -270,7 +270,7 @@ const chartPayload = JSON.stringify({
         ? [
             ruleY(rows, {
               y: 'name',
-              stroke: primaryGray,
+              stroke: primaryChartColor,
               strokeOpacity: 0.5,
               strokeDasharray: '3 5',
             }),
@@ -278,21 +278,21 @@ const chartPayload = JSON.stringify({
               x1: (d) => d.range?.min ?? d.value,
               x2: (d) => d.range?.max ?? d.value,
               y: 'name',
-              fill: primaryGray,
+              fill: primaryChartColor,
               maxThickness: 2,
             }),
             text(rows, {
               x: (d) => d.range?.min ?? d.value,
               y: 'name',
               text: () => '│',
-              fill: primaryGray,
+              fill: primaryChartColor,
               anchor: 'middle',
             }),
             text(rows, {
               x: (d) => d.range?.max ?? d.value,
               y: 'name',
               text: () => '│',
-              fill: primaryGray,
+              fill: primaryChartColor,
               anchor: 'middle',
             }),
             text(rows, {
@@ -300,7 +300,7 @@ const chartPayload = JSON.stringify({
               y: 'name',
               text: () => '◆',
               dy: 1.5,
-              fill: primaryGray,
+              fill: primaryChartColor,
               anchor: 'middle',
             }),
           ]
@@ -309,9 +309,9 @@ const chartPayload = JSON.stringify({
               id: 'values',
               x: 'value',
               y: 'name',
-              fill: primaryGray,
+              fill: primaryChartColor,
               fillOpacity: 0.2,
-              stroke: primaryGray,
+              stroke: primaryChartColor,
               strokeOpacity: 0.6,
               strokeWidth: 1,
               radius: 6,
@@ -319,7 +319,10 @@ const chartPayload = JSON.stringify({
               states: [
                 {
                   when: { focus: 'primary' },
-                  style: { fill: highlightedGray, stroke: highlightedGray },
+                  style: {
+                    fill: highlightedChartColor,
+                    stroke: highlightedChartColor,
+                  },
                   transition: {
                     type: 'tween',
                     duration: 140,

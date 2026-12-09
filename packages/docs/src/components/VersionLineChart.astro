@@ -192,8 +192,8 @@ const latestChangeLabel = formatLatestChange(latestChange)
 
 <script>
   import {
-    primaryGray,
-    highlightedGray,
+    primaryChartColor,
+    highlightedChartColor,
     lineChartGrid,
     lineChartLineStyle,
     lineChartPointStyle,
@@ -245,8 +245,8 @@ const latestChangeLabel = formatLatestChange(latestChange)
           x2: 0,
           y2: 1,
           stops: [
-            { offset: 0, color: primaryGray, opacity: 0.12 },
-            { offset: 0.72, color: primaryGray, opacity: 0 },
+            { offset: 0, color: primaryChartColor, opacity: 0.12 },
+            { offset: 0.72, color: primaryChartColor, opacity: 0 },
           ],
         },
       ],
@@ -266,7 +266,7 @@ const latestChangeLabel = formatLatestChange(latestChange)
           lineY(data, {
             x: 'name',
             y: 'value',
-            stroke: primaryGray,
+            stroke: primaryChartColor,
             ...lineChartLineStyle,
           }),
         ),
@@ -277,15 +277,15 @@ const latestChangeLabel = formatLatestChange(latestChange)
             y: 'value',
             ...lineChartPointStyle,
             fill: css('--ft-bg', '#ffffff'),
-            stroke: primaryGray,
+            stroke: primaryChartColor,
           },
         ),
         dot(latest ? [latest] : [], {
           x: 'name',
           y: 'value',
           ...lineChartLatestPointStyle,
-          fill: highlightedGray,
-          stroke: primaryGray,
+          fill: highlightedChartColor,
+          stroke: primaryChartColor,
         }),
         crosshair({ x: true, y: false }),
       ],

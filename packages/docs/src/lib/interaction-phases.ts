@@ -1,4 +1,4 @@
-import { stackGrays } from './chart-styles.ts'
+import { withStackColor } from './chart-styles.ts'
 import type { InteractionPhaseKey, InteractionWorkPartKey } from './types'
 
 interface InteractionPart<K extends string> {
@@ -13,7 +13,6 @@ const inputDelay = {
   label: 'Input delay',
   description:
     'which starts when the user initiates an interaction with the page, and ends when the event callbacks for the interaction begin to run.',
-  color: stackGrays[0],
 } as const
 
 const processingDuration = {
@@ -21,7 +20,6 @@ const processingDuration = {
   label: 'Processing duration',
   description:
     'which consists of the time it takes for event callbacks to run to completion.',
-  color: stackGrays[1],
 } as const
 
 /** Lighthouse INP phases in the order they occur, which is also the stack order bottom to top. */
@@ -30,13 +28,12 @@ export const INTERACTION_PHASES: readonly InteractionPart<InteractionPhaseKey>[]
     inputDelay,
     processingDuration,
     {
-      key: 'presentationDelay',
+      key: 'presentationDelay' as const,
       label: 'Presentation delay',
       description:
         'which is the time it takes for the browser to present the next frame which contains the visual result of the interaction.',
-      color: stackGrays[2],
     },
-  ]
+  ].map(withStackColor)
 
 /** Parts of interaction work to commit, in stack order bottom to top. */
 export const INTERACTION_WORK_PARTS: readonly InteractionPart<InteractionWorkPartKey>[] =
@@ -44,13 +41,12 @@ export const INTERACTION_WORK_PARTS: readonly InteractionPart<InteractionWorkPar
     inputDelay,
     processingDuration,
     {
-      key: 'renderingWork',
+      key: 'renderingWork' as const,
       label: 'Rendering work',
       description:
         "which is the time the main thread is busy after the event callbacks, until the interaction's frame commits. It includes framework updates, style, layout, and paint, but not idle time waiting for the frame.",
-      color: stackGrays[2],
     },
-  ]
+  ].map(withStackColor)
 
 export interface InteractionMetric {
   totalKey: 'interactionLatency' | 'workToCommit'
