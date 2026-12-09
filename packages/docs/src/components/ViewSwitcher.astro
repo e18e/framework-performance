@@ -105,6 +105,7 @@ const groupName = `view-${Math.random().toString(36).slice(2, 9)}`
 
   .segmented {
     display: inline-flex;
+    border-radius: var(--ft-radius-sm);
     border: 1px solid var(--ft-panel-border, var(--sl-color-gray-5));
     background-color: var(--ft-panel-bg, var(--sl-color-gray-6));
   }
@@ -121,6 +122,16 @@ const groupName = `view-${Math.random().toString(36).slice(2, 9)}`
     transition:
       color 140ms ease-out,
       background-color 140ms ease-out;
+  }
+
+  .segment:first-child {
+    border-start-start-radius: calc(var(--ft-radius-sm) - 1px);
+    border-end-start-radius: calc(var(--ft-radius-sm) - 1px);
+  }
+
+  .segment:last-child {
+    border-start-end-radius: calc(var(--ft-radius-sm) - 1px);
+    border-end-end-radius: calc(var(--ft-radius-sm) - 1px);
   }
 
   .segment + .segment {
@@ -155,6 +166,7 @@ const groupName = `view-${Math.random().toString(36).slice(2, 9)}`
     z-index: 2;
     padding: 0.25rem 0.5rem;
     border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--ft-radius-sm);
     background-color: var(--sl-color-black);
     color: var(--sl-color-white);
     font-family: var(--ft-font-nav, var(--sl-font));

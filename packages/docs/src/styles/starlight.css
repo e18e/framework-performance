@@ -5,6 +5,9 @@
 }
 
 :root {
+  --ft-radius: 0.375rem;
+  --ft-radius-sm: 0.1875rem;
+
   --ft-primary: #d3dc84;
   --ft-secondary: #475d48;
 
@@ -162,7 +165,7 @@ mobile-starlight-toc {
     margin-inline: 1rem;
     margin-bottom: -0.5rem;
     border-color: var(--sl-color-gray-5);
-    border-radius: 0;
+    border-radius: var(--ft-radius-sm);
     background-color: var(--sl-color-gray-7, var(--sl-color-gray-6));
   }
   .isMobile a {
@@ -250,12 +253,22 @@ body {
 .sl-markdown-content figure:not(figure figure) {
   padding: 1rem;
   border: 1px solid var(--ft-panel-border);
-  border-radius: 0;
+  border-radius: var(--ft-radius);
 }
 
 .sl-markdown-content table:not(figure *, .table-scroll *) {
   border: 1px solid var(--ft-panel-border);
-  border-radius: 0;
+  border-radius: var(--ft-radius);
+  border-collapse: separate;
+  border-spacing: 0;
+
+  & thead th:first-child {
+    border-top-left-radius: calc(var(--ft-radius) - 1px);
+  }
+
+  & thead th:last-child {
+    border-top-right-radius: calc(var(--ft-radius) - 1px);
+  }
 
   & :is(th, td):first-child {
     padding-inline-start: 1rem;
@@ -300,7 +313,7 @@ body {
 
 .sl-menu-button,
 mobile-starlight-toc .toggle {
-  border-radius: 0 !important;
+  border-radius: var(--ft-radius-sm) !important;
 }
 
 .sl-markdown-content a:not(:where(.not-content *)) {
@@ -350,7 +363,7 @@ mobile-starlight-toc .toggle {
 :root {
   --ts-chart-tooltip-background: var(--ft-panel-bg);
   --ts-chart-tooltip-border: 1px solid var(--ft-panel-border);
-  --ts-chart-tooltip-border-radius: 0;
+  --ts-chart-tooltip-border-radius: var(--ft-radius-sm);
   --ts-chart-tooltip-shadow: 4px 4px 0 rgb(0 0 0 / 0.18);
   --ts-chart-tooltip-color: var(--sl-color-white);
   --ts-chart-tooltip-font: 400 12px/1.45 var(--ft-font-nav);
@@ -371,7 +384,7 @@ mobile-starlight-toc .toggle {
   --sl-content-width: 62rem;
   --ft-rule: rgb(255 255 255 / 0.14);
   --ft-col-pad: 1rem;
-  --ft-node-size: 7px;
+  --ft-node-size: 11px;
   --ft-panel-border: var(--ft-rule);
 }
 
@@ -435,11 +448,7 @@ mobile-starlight-toc .toggle {
 
 .ft-node,
 .sl-markdown-content > .sl-heading-wrapper.level-h2::before,
-.sl-markdown-content > .sl-heading-wrapper.level-h2::after,
-.sl-markdown-content
-  :is(figure:not(figure figure), .table-scroll:not(figure *))::before,
-.sl-markdown-content
-  :is(figure:not(figure figure), .table-scroll:not(figure *))::after {
+.sl-markdown-content > .sl-heading-wrapper.level-h2::after {
   content: '';
   position: absolute;
   top: calc(var(--ft-node-size) / -2 - 0.5px);
@@ -447,6 +456,7 @@ mobile-starlight-toc .toggle {
   width: var(--ft-node-size);
   height: var(--ft-node-size);
   border: 1px solid var(--ft-rule);
+  border-radius: 2px;
   background-color: var(--ft-grid-bg);
   pointer-events: none;
 }
@@ -462,28 +472,12 @@ mobile-starlight-toc .toggle {
   margin-top: 0;
 }
 
-.sl-markdown-content > .sl-heading-wrapper.level-h2::before,
-.sl-markdown-content
-  :is(figure:not(figure figure), .table-scroll:not(figure *))::before {
+.sl-markdown-content > .sl-heading-wrapper.level-h2::before {
   left: calc(var(--ft-node-size) / -2 - 0.5px);
 }
 
-.sl-markdown-content > .sl-heading-wrapper.level-h2::after,
-.sl-markdown-content
-  :is(figure:not(figure figure), .table-scroll:not(figure *))::after {
+.sl-markdown-content > .sl-heading-wrapper.level-h2::after {
   right: calc(var(--ft-node-size) / -2 - 0.5px);
-}
-
-.sl-markdown-content
-  :is(figure:not(figure figure), .table-scroll:not(figure *))::before {
-  left: calc(var(--ft-node-size) / -2 - 1px);
-  top: calc(var(--ft-node-size) / -2 - 1px);
-}
-
-.sl-markdown-content
-  :is(figure:not(figure figure), .table-scroll:not(figure *))::after {
-  right: calc(var(--ft-node-size) / -2 - 1px);
-  top: calc(var(--ft-node-size) / -2 - 1px);
 }
 
 .sl-markdown-content figure:not(figure figure),
@@ -495,11 +489,6 @@ mobile-starlight-toc .toggle {
   padding: 1.5rem;
 }
 
-.sl-markdown-content .table-scroll:not(figure *)::before,
-.sl-markdown-content .table-scroll:not(figure *)::after {
-  display: none;
-}
-
 .sl-markdown-content
   :is(figure:not(figure figure), .table-scroll:not(figure *))
   + * {
@@ -508,7 +497,7 @@ mobile-starlight-toc .toggle {
 
 .pagination-links a {
   border: 1px solid var(--ft-panel-border);
-  border-radius: 0;
+  border-radius: var(--ft-radius);
   background-color: var(--ft-panel-bg);
   box-shadow: none;
 }
