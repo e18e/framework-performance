@@ -48,6 +48,7 @@ const frameworks = frameworkRows
   }
 
   .framework-card {
+    --card-bg: #f7f7f3;
     --card-hover-bg: #fff;
     --card-icon-active-bg: #000;
     --card-icon-active-fg: #fff;
@@ -60,7 +61,7 @@ const frameworks = frameworkRows
     padding: 0.875rem 3.5rem 0.875rem 1rem;
     border: 1px solid var(--ft-panel-border);
     border-radius: var(--ft-radius);
-    background-color: var(--ft-panel-bg);
+    background-color: var(--card-bg);
     color: var(--sl-color-white);
     text-decoration: none;
     transition:
@@ -69,6 +70,7 @@ const frameworks = frameworkRows
   }
 
   :root:not([data-theme='light']) .framework-card {
+    --card-bg: var(--ft-panel-bg);
     --card-hover-bg: #26272c;
     --card-icon-active-bg: #fff;
     --card-icon-active-fg: #000;
