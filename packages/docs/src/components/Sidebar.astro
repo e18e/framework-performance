@@ -16,9 +16,9 @@ const { toc } = Astro.locals.starlightRoute
 
 <style>
   .ft-page-toc {
-    --toc-gap: 1.5rem;
+    --toc-gap: calc(var(--ft-band) + 1.25rem);
     --toc-pad: 0.625rem;
-    --toc-width: min(14rem, var(--sl-sidebar-width) - var(--toc-gap) - 1rem);
+    --toc-width: min(14rem, var(--ft-col-left) - var(--toc-gap) - 1rem);
     position: fixed;
     top: calc(var(--sl-nav-height) + 1.5rem);
     left: calc(var(--ft-col-left) - var(--toc-width) - var(--toc-gap));
