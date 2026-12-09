@@ -261,7 +261,7 @@ const chartPayload = JSON.stringify({ title, rows })
       ],
       scales: {
         x: {
-          scale: () => scaleLinear().domain([minYear, maxYear]),
+          scale: scaleLinear().domain([minYear, maxYear]),
           grid: lineChartGrid(),
           axis: {
             ticks: { values: yearTicks, format: (value) => String(value) },
