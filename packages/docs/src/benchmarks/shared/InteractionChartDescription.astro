@@ -1,0 +1,23 @@
+---
+import {
+  LIGHTHOUSE_INTERACTION,
+  type InteractionMetric,
+} from '../../lib/interaction-phases'
+
+interface Props {
+  metric?: InteractionMetric
+}
+
+const { metric = LIGHTHOUSE_INTERACTION } = Astro.props
+---
+
+<p>{metric.summary}</p>
+<ul>
+  {
+    metric.parts.map(({ label, description }) => (
+      <li>
+        The <strong>{label.toLowerCase()}</strong>, {description}
+      </li>
+    ))
+  }
+</ul>

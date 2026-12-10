@@ -55,8 +55,8 @@ const { label, columns, data } = Astro.props
 <style>
   .table-scroll {
     overflow-x: auto;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 8px;
+    border: 1px solid var(--ft-panel-border, var(--sl-color-gray-5));
+    border-radius: var(--ft-radius);
   }
 
   table {

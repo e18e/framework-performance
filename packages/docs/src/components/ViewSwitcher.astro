@@ -1,6 +1,5 @@
 ---
-import ChartTitle from './ChartTitle.astro'
-import Select from './Select.astro'
+import ChartHeader from './ChartHeader.astro'
 import type { SelectOption } from './Select.astro'
 
 interface Props {
@@ -30,13 +29,63 @@ for (const option of options) {
     throw new Error(`ViewSwitcher is missing the "${option.value}" slot`)
   }
 }
+
+const icons: Record<string, string> = {
+  bar: 'M2 2v12 M4.5 4.5h8.5 M4.5 8h5 M4.5 11.5h7',
+  chart: 'M2 2v12 M4.5 4.5h8.5 M4.5 8h5 M4.5 11.5h7',
+  line: 'M2 2v12h12 M4.5 10.5l3-3 2 2 4.5-5',
+  variance:
+    'M2 4h9 M2 3v2 M11 3v2 M6 2.5v3 M5 8h9 M5 7v2 M14 7v2 M9.5 6.5v3 M2 12h7 M2 11v2 M9 11v2 M5 10.5v3',
+  table: 'M2 2.5h12v11H2z M2 6h12 M2 9.75h12 M6.5 6v7.5',
+}
+const groupName = `view-${Math.random().toString(36).slice(2, 9)}`
 ---
 
 <view-switcher>
-  <div class="view-controls">
-    {title && <ChartTitle>{title}</ChartTitle>}
-    <Select {label} {options} value={defaultValue} />
-  </div>
+  <ChartHeader {title} hasDescription={Astro.slots.has('description')}>
+    <slot name="description" slot="description" />
+    <div slot="controls" class="segmented" role="radiogroup" aria-label={label}>
+      {
+        options.map((option) => (
+          <label class="segment" data-tooltip={option.label}>
+            <input
+              class="sr-only"
+              type="radio"
+              name={groupName}
+              value={option.value}
+              checked={option.value === defaultValue}
+            />
+            {icons[option.value] ? (
+              <>
+                <svg
+                  class="segment__icon"
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d={icons[option.value]}
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width={
+                      option.value === 'bar' || option.value === 'chart'
+                        ? 2
+                        : 1.5
+                    }
+                    stroke-linecap="butt"
+                  />
+                </svg>
+                <span class="sr-only">{option.label}</span>
+              </>
+            ) : (
+              <span class="segment__text">{option.label}</span>
+            )}
+          </label>
+        ))
+      }
+    </div>
+  </ChartHeader>
   {
     options.map((option) => (
       <div
@@ -54,35 +103,121 @@ for (const option of options) {
     display: block;
   }
 
-  .view-controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    margin-bottom: 0.5rem;
+  .segmented {
+    display: inline-flex;
+    border-radius: var(--ft-radius-sm);
+    border: 1px solid var(--ft-panel-border, var(--sl-color-gray-5));
+    background-color: var(--ft-panel-bg, var(--sl-color-gray-6));
   }
 
-  .view-controls > :global(select:only-child) {
-    margin-inline-start: auto;
+  .segment {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 2.25rem;
+    height: 2rem;
+    padding-inline: 0.5rem;
+    color: var(--sl-color-gray-3);
+    cursor: pointer;
+    transition:
+      color 140ms ease-out,
+      background-color 140ms ease-out;
+  }
+
+  .segment:first-child {
+    border-start-start-radius: calc(var(--ft-radius-sm) - 1px);
+    border-end-start-radius: calc(var(--ft-radius-sm) - 1px);
+  }
+
+  .segment:last-child {
+    border-start-end-radius: calc(var(--ft-radius-sm) - 1px);
+    border-end-end-radius: calc(var(--ft-radius-sm) - 1px);
+  }
+
+  .segment + .segment {
+    border-inline-start: 1px solid
+      var(--ft-panel-border, var(--sl-color-gray-5));
+  }
+
+  .segment:hover {
+    color: var(--sl-color-white);
+  }
+
+  .segment:has(input:checked) {
+    color: #000;
+    background-color: var(--ft-primary, var(--sl-color-white));
+  }
+
+  .segment:has(input:checked) {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: center bottom 0.3rem;
+    background-repeat: no-repeat;
+    background-size: 1rem 2px;
+  }
+
+  .segment:has(input:focus-visible) {
+    z-index: 1;
+    outline: 2px solid var(--ft-focus, var(--sl-color-text-accent));
+    outline-offset: 1px;
+  }
+
+  .segment__text {
+    font-size: var(--sl-text-xs);
+  }
+
+  .segment[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    z-index: 2;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--ft-radius-sm);
+    background-color: var(--sl-color-black);
+    color: var(--sl-color-white);
+    font-family: var(--ft-font-nav, var(--sl-font));
+    font-size: var(--sl-text-2xs);
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 0.25rem);
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out;
+  }
+
+  .segment:hover::after,
+  .segment:has(input:focus-visible)::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .segment,
+    .segment::after {
+      transition: none;
+    }
   }
 </style>
 
 <script>
   class ViewSwitcher extends HTMLElement {
     connectedCallback() {
-      const select = this.querySelector<HTMLSelectElement>(
-        ':scope > .view-controls select',
-      )!
+      const radios = this.querySelectorAll<HTMLInputElement>(
+        ':scope > chart-header .segmented input[type="radio"]',
+      )
       const panels = this.querySelectorAll<HTMLElement>(
         ':scope > [data-view-panel]',
       )
       const showSelected = () => {
+        const selected = [...radios].find((radio) => radio.checked)?.value
         panels.forEach((panel) => {
-          panel.hidden = panel.dataset.viewPanel !== select.value
+          panel.hidden = panel.dataset.viewPanel !== selected
         })
       }
-      select.onchange = showSelected
+      radios.forEach((radio) => (radio.onchange = showSelected))
       showSelected()
     }
   }

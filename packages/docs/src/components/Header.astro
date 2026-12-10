@@ -1,0 +1,254 @@
+---
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro'
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro'
+import ThemeToggle from './ThemeToggle.astro'
+
+type Entry = (typeof Astro.locals.starlightRoute.sidebar)[number]
+type Link = Extract<Entry, { type: 'link' }>
+
+const linksOf = (entries: Entry[]): Link[] =>
+  entries.flatMap((entry) =>
+    entry.type === 'link' ? [entry] : linksOf(entry.entries),
+  )
+
+const { sidebar } = Astro.locals.starlightRoute
+---
+
+<div class="ft-header">
+  <div class="ft-header__title"><SiteTitle /></div>
+
+  <nav
+    class="ft-header__nav sl-hidden md:sl-flex print:hidden"
+    aria-label="Site"
+  >
+    <ul class="ft-header__list">
+      {
+        sidebar.map((entry) => {
+          if (entry.type === 'link') {
+            return (
+              <li>
+                <a
+                  class="ft-header__item"
+                  href={entry.href}
+                  aria-current={entry.isCurrent ? 'page' : undefined}
+                >
+                  {entry.label}
+                </a>
+              </li>
+            )
+          }
+          const links = linksOf(entry.entries)
+          const hasCurrent = links.some((link) => link.isCurrent)
+          return (
+            <li>
+              <details class="ft-menu" name="ft-header-menu">
+                <summary
+                  class:list={['ft-header__item', { 'is-current': hasCurrent }]}
+                >
+                  {entry.label}
+                  <svg
+                    class="ft-menu__chevron"
+                    viewBox="0 0 16 16"
+                    width="12"
+                    height="12"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 6l4 4 4-4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </summary>
+                <ul class="ft-menu__list">
+                  {links.map((link) => (
+                    <li>
+                      <a
+                        href={link.href}
+                        aria-current={link.isCurrent ? 'page' : undefined}
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          )
+        })
+      }
+    </ul>
+  </nav>
+
+  <div class="ft-header__right sl-hidden md:sl-flex print:hidden">
+    <div class="sl-flex ft-header__social"><SocialIcons /></div>
+    <ThemeToggle />
+  </div>
+</div>
+
+<style>
+  .ft-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 2rem;
+    height: 100%;
+  }
+
+  .ft-header__title {
+    justify-self: start;
+  }
+
+  .ft-header__nav {
+    justify-self: center;
+  }
+
+  .ft-header__list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ft-header__item {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--ft-radius-sm);
+    color: var(--sl-color-gray-2);
+    font-family: var(--ft-font-nav);
+    font-size: var(--sl-text-sm);
+    font-weight: 400;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      background-color 0.15s;
+  }
+
+  .ft-header__item:hover,
+  .ft-menu[open] > .ft-header__item {
+    color: var(--sl-color-white);
+    background-color: var(--sl-color-gray-6);
+  }
+
+  .ft-header__item[aria-current='page'],
+  .ft-header__item.is-current {
+    color: var(--sl-color-white);
+    font-weight: 500;
+    box-shadow: inset 0 -2px 0 var(--ft-nav-accent, currentColor);
+  }
+
+  .ft-header__right {
+    gap: 1rem;
+    align-items: center;
+    justify-self: end;
+  }
+
+  .ft-header__social {
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .ft-header__social::after {
+    content: '';
+    height: 2rem;
+    border-inline-end: 1px solid var(--sl-color-gray-5);
+  }
+
+  .ft-menu {
+    position: relative;
+  }
+
+  .ft-menu > summary {
+    list-style: none;
+  }
+
+  .ft-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ft-menu__chevron {
+    transition: transform 0.2s;
+  }
+
+  .ft-menu[open] .ft-menu__chevron {
+    transform: rotate(180deg);
+  }
+
+  .ft-menu__list {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: var(--sl-z-index-navbar);
+    min-width: 12rem;
+    max-height: 70vh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.375rem;
+    list-style: none;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--ft-radius-sm);
+    background-color: var(--sl-color-black);
+    box-shadow: var(--sl-shadow-md);
+  }
+
+  .ft-menu__list a {
+    display: block;
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--ft-radius-sm);
+    color: var(--sl-color-gray-2);
+    font-family: var(--ft-font-nav);
+    font-size: var(--sl-text-sm);
+    text-decoration: none;
+  }
+
+  .ft-menu__list a:hover {
+    color: var(--sl-color-white);
+    background-color: var(--sl-color-gray-6);
+  }
+
+  .ft-menu__list a[aria-current='page'] {
+    color: var(--sl-color-text-accent);
+    font-weight: 500;
+  }
+
+  .ft-header__item:focus-visible,
+  .ft-menu__list a:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ft-menu__chevron,
+    .ft-header__item {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const menus = () =>
+    document.querySelectorAll<HTMLDetailsElement>('.ft-menu[open]')
+
+  document.addEventListener('click', (event) => {
+    menus().forEach((menu) => {
+      if (!menu.contains(event.target as Node)) menu.open = false
+    })
+  })
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return
+    menus().forEach((menu) => {
+      menu.open = false
+      menu.querySelector('summary')?.focus()
+    })
+  })
+</script>

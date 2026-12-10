@@ -141,11 +141,7 @@ const chartPayload = JSON.stringify({ title, rows })
   const hosts = new WeakMap<HTMLElement, ChartHost<Row, number, string>>()
 
   function getCssVar(name: string, fallback: string) {
-    return (
-      getComputedStyle(document.documentElement)
-        .getPropertyValue(name)
-        .trim() || fallback
-    )
+    return `var(${name}, ${fallback})`
   }
 
   function renderLogoLayer(wrapper: HTMLElement, names: string[]) {
@@ -245,7 +241,7 @@ const chartPayload = JSON.stringify({ title, rows })
           y: 'name',
           text: (row) => String(row.year),
           fill: mutedColor,
-          fontWeight: 600,
+          fontWeight: 500,
           anchor: 'start',
           dx: 14,
         }),
@@ -254,7 +250,7 @@ const chartPayload = JSON.stringify({ title, rows })
           y: 'name',
           text: (row) => row.note ?? '',
           fill: mutedColor,
-          fontWeight: 600,
+          fontWeight: 500,
           anchor: 'start',
           dx: 4,
         }),
@@ -328,6 +324,6 @@ const chartPayload = JSON.stringify({ title, rows })
 
   new MutationObserver(() => requestAnimationFrame(initCharts)).observe(
     document.documentElement,
-    { attributeFilter: ['class', 'data-theme'], attributes: true },
+    { attributeFilter: ['class'], attributes: true },
   )
 </script>
