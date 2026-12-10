@@ -32,7 +32,6 @@ If you would like to play around with the collected data to build your own visua
   - [Astro](./packages/results/data/astro/latest.json)
   - [Pracht](./packages/results/data/pracht/latest.json)
   - [React Router](./packages/results/data/react-router/latest.json)
-  - [SolidStart](./packages/results/data/solid-start/latest.json)
   - [Tanstack Start](./packages/results/data/tanstack/latest.json)
 
   Runtime Performance:
@@ -42,7 +41,6 @@ If you would like to play around with the collected data to build your own visua
   - [Astro](./packages/results/data/astro/latest.json)
   - [Pracht](./packages/results/data/pracht/latest.json)
   - [React Router](./packages/results/data/react-router/latest.json)
-  - [SolidStart](./packages/results/data/solid-start/latest.json)
   - [Tanstack Start](./packages/results/data/tanstack/latest.json)
 
 ## Sponsors

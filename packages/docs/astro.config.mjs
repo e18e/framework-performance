@@ -5,7 +5,11 @@ import starlight from '@astrojs/starlight'
 
 // https://astro.build/config
 export default defineConfig({
-  redirects: { '/all-frameworks': '/', '/all-results': '/' },
+  redirects: {
+    '/all-frameworks': '/',
+    '/all-results': '/',
+    '/framework/solid-start/': '/framework/solid/',
+  },
   site: 'https://frameworks.e18e.dev',
   integrations: [
     starlight({

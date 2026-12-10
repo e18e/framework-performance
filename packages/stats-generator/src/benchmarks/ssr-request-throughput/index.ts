@@ -5,7 +5,6 @@ import { buildHandler as buildNextJSHandler } from './handlers/nextjs.ts'
 import { buildHandler as buildNuxtHandler } from './handlers/nuxt.ts'
 import { buildHandler as buildPrachtHandler } from './handlers/pracht.ts'
 import { buildHandler as buildReactRouterHandler } from './handlers/react-router.ts'
-import { buildHandler as buildSolidStartHandler } from './handlers/solid-start.ts'
 import { buildHandler as buildSolidHandler } from './handlers/solid.ts'
 import { buildHandler as buildSveltekitHandler } from './handlers/sveltekit.ts'
 import { buildHandler as buildTanstackStartHandler } from './handlers/tanstack-start.ts'
@@ -23,7 +22,6 @@ const handlers = new Map<string, () => Promise<ServerRenderHandler>>([
   ['app-nuxt', buildNuxtHandler],
   ['app-pracht', buildPrachtHandler],
   ['app-react-router', buildReactRouterHandler],
-  ['app-solid-start', buildSolidStartHandler],
   ['app-solid', buildSolidHandler],
   ['app-sveltekit', buildSveltekitHandler],
   ['app-tanstack-start-react', buildTanstackStartHandler],

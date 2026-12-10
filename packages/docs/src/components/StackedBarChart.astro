@@ -1,5 +1,6 @@
 ---
-import { SHARED_CHART_HEIGHT, formatValue } from '../lib/chart'
+import '../styles/bar-chart.css'
+import { formatValue } from '../lib/chart'
 import type { ChartValueFormat } from '../lib/types'
 interface Series {
   key: string
@@ -36,10 +37,18 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
   }
   <div
     class="stacked-chart"
-    data-stacked={JSON.stringify({ title, series, data, valueFormat })}
-    style={`--chart-height: ${SHARED_CHART_HEIGHT}px`}
+    data-stacked={JSON.stringify({
+      title,
+      series,
+      data,
+      valueFormat,
+    })}
   >
-    <div class="chart-host"></div>
+    <div
+      class="chart-host bar-chart-host"
+      style={`--row-count: ${data.length}`}
+    >
+    </div>
     <div class="logo-layer" aria-hidden="true"></div>
   </div>
   <div class="sr-only">
@@ -77,7 +86,6 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
   }
   .stacked-chart {
     position: relative;
-    min-height: var(--chart-height);
   }
   .stacked-chart :global(.ts-chart:focus:not(:focus-visible)) {
     outline: none;
@@ -131,8 +139,8 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
   import { scaleLinear } from '@tanstack/charts/scales/linear'
   import { tooltip } from '@tanstack/charts/tooltip'
   import {
+    BAR_BAND_PADDING,
     SHARED_BAR_INSET,
-    SHARED_CHART_HEIGHT,
     formatValue,
     getFrameworkLogoSource,
   } from '../lib/chart'
@@ -259,7 +267,8 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
               scale: () =>
                 scaleBand<string>()
                   .domain(rows.map((d) => d.name))
-                  .padding(0.18),
+                  .paddingInner(BAR_BAND_PADDING)
+                  .paddingOuter(BAR_BAND_PADDING / 2),
               axis: false,
             },
           },
@@ -282,7 +291,6 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
         })
         const options = {
           definition,
-          height: SHARED_CHART_HEIGHT,
           onRender: ({
             scene,
           }: ChartRenderContext<Segment, number, string>) => {

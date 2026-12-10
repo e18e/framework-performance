@@ -130,7 +130,7 @@ app projects to the latest compatible versions available on the framework
 release date.
 
 For a newer patch within a major or minor version already tracked (for example,
-SolidStart `2.0.0` to `2.0.5`), update the exact framework version in both the
+`2.0.0` to `2.0.5`), update the exact framework version in both the
 starter and app `package.json` files, regenerate both lockfiles, and update the
 starter's `first-party-dependencies.json`. Under `packages/results/data/<framework>/`,
 update the top-level `frameworkVersion` and the framework dependency version

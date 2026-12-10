@@ -138,7 +138,7 @@ runner, the Solid 2.0 app's SSR load test went from 170 to 280 requests per
 second with one connection and from about 200 to about 390 under
 concurrency after upgrading to these releases.
 
-## SolidStart
+## SolidStart ([removed from benchmarks](https://github.com/e18e/framework-performance/pull/1058#pullrequestreview-6270805433))
 
 - [docs: note future A component deprecation](https://github.com/solidjs/solid-docs/pull/1620)
   updates the Solid Router docs to note that the `<A>` component will be

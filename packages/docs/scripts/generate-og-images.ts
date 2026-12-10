@@ -2,8 +2,8 @@
  * Regenerates the 1200x630 social preview images in `public/og/` from the
  * built site's chart data. Run `pnpm build` first, then `pnpm og`.
  *
- * Text uses the system's Helvetica Neue (falling back to Helvetica/Arial), so
- * the output can differ slightly between operating systems.
+ * Text uses the Inter files in `scripts/fonts/` rather than system fonts, so
+ * the output is the same on every machine, including CI.
  */
 import { Resvg } from '@resvg/resvg-js'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -35,7 +35,11 @@ const C = {
   barHi: '#c1c3c8',
 }
 const STRIPE = ['#ec8f5e', '#f2ca60', '#bece57', '#7bb560']
-const FONT = 'Helvetica Neue, Helvetica, Arial, sans-serif'
+const FONT = 'Inter'
+const fontDir = join(docsDir, 'scripts/fonts')
+const fontFiles = readdirSync(fontDir)
+  .filter((f) => f.endsWith('.ttf'))
+  .map((f) => join(fontDir, f))
 
 type Format = 'mb' | 'ms' | 's' | 'kb' | undefined
 interface Point {
@@ -219,6 +223,32 @@ function lineChart(label: string, data: Point[], format: Format) {
   return parts.join('\n')
 }
 
+/** A lollipop per framework, rising to its Baseline year. */
+function yearChart(label: string, data: Point[]) {
+  const top = 350
+  const base = 532
+  const slot = (W - PAD * 2) / data.length
+  const min = Math.min(...data.map((d) => d.value)) - 1
+  const max = Math.max(...data.map((d) => d.value))
+  const logoSize = 34
+  const parts = [
+    `<text x="${PAD}" y="${top - 24}" font-size="20" font-weight="500" fill="${C.text}">${esc(label)}</text>`,
+    `<line x1="${PAD}" x2="${W - PAD}" y1="${base}" y2="${base}" stroke="${C.grid}" stroke-width="2"/>`,
+  ]
+  data.forEach((d, i) => {
+    const cx = PAD + slot * (i + 0.5)
+    const y = base - ((base - top - 30) * (d.value - min)) / (max - min)
+    parts.push(
+      `<line x1="${cx}" x2="${cx}" y1="${base}" y2="${y}" stroke="${C.bar}" stroke-opacity="0.4" stroke-width="3"/>`,
+      `<circle cx="${cx}" cy="${y}" r="8" fill="${C.bar}"/>`,
+      `<text x="${cx}" y="${y - 16}" font-size="17" fill="${C.text}" text-anchor="middle">${d.value}</text>`,
+      logo(d.name, cx - logoSize / 2, base + 14, logoSize) ||
+        `<text x="${cx}" y="${base + 38}" font-size="16" fill="${C.muted}" text-anchor="middle">${esc(d.name)}</text>`,
+    )
+  })
+  return parts.join('\n')
+}
+
 const decode = (s: string) =>
   s
     .replaceAll('&quot;', '"')
@@ -228,7 +258,7 @@ const decode = (s: string) =>
     .replaceAll('&amp;', '&')
 
 /** Reads the chart payloads that the built page passes to its chart components. */
-function payloads(page: string, attr: string): ChartPayload[] {
+function payloads<T = ChartPayload>(page: string, attr: string): T[] {
   const html = readFileSync(join(distDir, page, 'index.html'), 'utf8')
   const re = new RegExp(`data-${attr}="([^"]*)"`, 'g')
   return [...html.matchAll(re)].map((m) => JSON.parse(decode(m[1]!)))
@@ -258,7 +288,7 @@ function frontmatter(file: string) {
 function render(name: string, svg: string) {
   const png = new Resvg(svg, {
     fitTo: { mode: 'width', value: W },
-    font: { loadSystemFonts: true, defaultFontFamily: 'Helvetica Neue' },
+    font: { fontFiles, loadSystemFonts: false, defaultFontFamily: FONT },
   })
     .render()
     .asPng()
@@ -317,6 +347,25 @@ function render(name: string, svg: string) {
     frame({
       ...frontmatter('run-time.mdx'),
       body: barChart('Client First Paint (Lighthouse)', points(p), 'ms'),
+    }),
+  )
+}
+
+// Baseline: effective Baseline year per framework.
+{
+  const [p] = payloads<{ rows: { name: string; year: number | null }[] }>(
+    'baseline',
+    'baseline',
+  )
+  if (!p) throw new Error('No baseline chart found on /baseline/')
+  const data = p.rows.flatMap((r) =>
+    r.year == null ? [] : [{ name: r.name, value: r.year }],
+  )
+  render(
+    'baseline',
+    frame({
+      ...frontmatter('baseline.mdx'),
+      body: yearChart('Effective Baseline Year', data),
     }),
   )
 }

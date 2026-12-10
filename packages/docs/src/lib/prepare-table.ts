@@ -339,7 +339,8 @@ function frameworkColumn(): TableColumn {
     alignment: 'left',
     href: (row) => {
       const f = frameworkDefinition(String(row.name))
-      return f && f.name !== 'baseline-html'
+      if (!f) return null
+      return f.name !== 'baseline-html'
         ? `/framework/${getFrameworkSlug(f.starter?.package ?? f.app?.package ?? f.name)}/`
         : '/run-time/#server-side-throughput-tests'
     },
