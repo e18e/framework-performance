@@ -1,5 +1,6 @@
 ---
-import { SHARED_CHART_HEIGHT, formatValue } from '../lib/chart'
+import '../styles/bar-chart.css'
+import { formatValue } from '../lib/chart'
 import type { ChartDatum, ChartValueFormat } from '../lib/types'
 
 interface Props {
@@ -41,12 +42,13 @@ const chartPayload = JSON.stringify({
 
 <figure class="comparison-chart">
   {description ? <p>{description}</p> : null}
-  <div
-    class="comparison-chart-wrapper"
-    data-comparison={chartPayload}
-    style={`--chart-height: ${SHARED_CHART_HEIGHT}px`}
-  >
-    <div class="comparison-chart-host"></div>
+  <div class="comparison-chart-wrapper" data-comparison={chartPayload}>
+    <div
+      class="comparison-chart-host bar-chart-host"
+      data-view={view}
+      style={`--row-count: ${chartData.length}`}
+    >
+    </div>
     <div class="comparison-logo-layer" aria-hidden="true"></div>
     <div class="comparison-chart-data sr-only">
       <table aria-label={`${title} data`}>
@@ -90,7 +92,6 @@ const chartPayload = JSON.stringify({
   .comparison-chart-wrapper {
     position: relative;
     width: 100%;
-    min-height: var(--chart-height);
     color: var(--ft-text, #1f2933);
   }
 
@@ -140,8 +141,8 @@ const chartPayload = JSON.stringify({
   import { scaleLinear } from '@tanstack/charts/scales/linear'
   import { tooltip } from '@tanstack/charts/tooltip'
   import {
+    BAR_BAND_PADDING,
     SHARED_BAR_INSET,
-    SHARED_CHART_HEIGHT,
     formatValue,
     getFrameworkLogoSource,
   } from '../lib/chart'
@@ -156,7 +157,6 @@ const chartPayload = JSON.stringify({
 
   const LOGO_SIZE = 20
   const LOGO_MARGIN = LOGO_SIZE + 16
-  const BAND_PADDING = 0.18
   const hosts = new WeakMap<
     HTMLElement,
     ChartHost<ChartDatum, number, string>
@@ -253,7 +253,6 @@ const chartPayload = JSON.stringify({
       ...rows.map((d) => (variance ? (d.range?.max ?? d.value) : d.value)),
     )
     const median = getMedian(values)
-    const height = SHARED_CHART_HEIGHT
 
     const mutedColor = getCssVar('--ft-muted', '#697586')
     const names = rows.map((d) => d.name)
@@ -357,7 +356,8 @@ const chartPayload = JSON.stringify({
           scale: () =>
             scaleBand<string>()
               .domain(rows.map((d) => d.name))
-              .padding(BAND_PADDING),
+              .paddingInner(BAR_BAND_PADDING)
+              .paddingOuter(BAR_BAND_PADDING / 2),
           axis: false,
         },
       },
@@ -391,7 +391,6 @@ const chartPayload = JSON.stringify({
 
     const options = {
       definition,
-      height,
       ariaLabel: `${payload.title}. Horizontal bar chart; a data table follows.`,
       onRender: (context: RenderContext) => {
         positionLogos(logoLayer, names, context)
