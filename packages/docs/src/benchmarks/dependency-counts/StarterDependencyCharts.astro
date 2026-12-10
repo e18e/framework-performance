@@ -5,7 +5,9 @@ import StatsTable from '../../components/StatsTable.astro'
 import ViewSwitcher from '../../components/ViewSwitcher.astro'
 import StackedBarChart from '../../components/StackedBarChart.astro'
 import { prepareDependencyStackedChart } from '../../lib/prepare-chart'
+import InReview from '../../components/InReview.astro'
 import DuplicateDependencyChart from './DuplicateDependencyChart.astro'
+import TransitiveDependencyChart from './TransitiveDependencyChart.astro'
 
 const chart1 = {
   title: 'Starter Dependencies',
@@ -27,5 +29,9 @@ const chart1Table = prepareStarterDependenciesTable(chart1)
     <StackedBarChart slot="chart" {...chart1} />
     <StatsTable slot="table" {...chart1Table} />
   </ViewSwitcher>
+  <InReview test="transitiveDependencies">
+    <TransitiveDependencyChart title="Starter Transitive Dependencies" />
+    <Fragment slot="fallback"></Fragment>
+  </InReview>
   <DuplicateDependencyChart />
 </BenchmarkStack>
