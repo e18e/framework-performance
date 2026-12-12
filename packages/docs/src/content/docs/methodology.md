@@ -226,6 +226,16 @@ An app may use only some of them. A package also listed as a direct dependency c
 
 Frameworks without a counter show zero.
 
+#### Transitive Dependencies
+
+Transitive counts come from the starter's `pnpm-lock.yaml`. Each one counts the
+unique package versions reachable from a set of root packages, leaving out the
+roots themselves.
+
+- **Core package:** the framework package.
+- **First-party packages:** the packages listed in `first-party-dependencies.json`.
+- **Starter project:** every direct dependency of the starter.
+
 ### Node Modules Size
 
 - For every repetition, install benchmarks copy the starter package to a fresh

@@ -1155,3 +1155,24 @@ export function prepareServerRenderedFCPTable(input: ComparisonTableInput) {
     })),
   }
 }
+
+export function prepareTransitiveDependenciesTable(
+  input: ComparisonTableInput,
+  source: 'core' | 'first-party' | 'starter',
+) {
+  return {
+    label: `${input.title} data`,
+    columns: [
+      frameworkColumn(),
+      { key: 'value', header: input.yAxisLabel },
+      dependencyGraphColumn(source),
+    ],
+    data: input.data.map((row) => ({
+      name: row.name,
+      graph: 'View graph',
+      value: formatValue(row.value, input.valueFormat, {
+        sigFigs: 2,
+      }),
+    })),
+  }
+}

@@ -123,6 +123,7 @@ type DependencyCounts = {
   productionDependencyCount?: DependencyCount
   developmentDependencyCount?: DependencyCount
   duplicateDependencyCount?: DependencyCount
+  transitiveDependencyCount?: DependencyCount
 }
 
 /** Measurement subset accepted by chart preparation; Astro collection records fit structurally. */
@@ -147,6 +148,7 @@ export interface ChartMeasurement {
   productionDependencyCount?: DependencyCount
   developmentDependencyCount?: DependencyCount
   duplicateDependencyCount?: DependencyCount
+  transitiveDependencyCount?: DependencyCount
   clientSideRendered?: {
     firstPaint?: number
     firstContentfulPaint?: number

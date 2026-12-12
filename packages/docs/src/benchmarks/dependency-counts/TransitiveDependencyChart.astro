@@ -1,0 +1,73 @@
+---
+import { starterHistory, starterStats } from '../../lib/prepare-chart'
+import type { DependencySource } from '../../lib/prepare-chart'
+import { monthlyComparison } from '../../lib/monthly-history'
+import type { ChartMeasurement, MetricDefinition } from '../../lib/types'
+import { prepareTransitiveDependenciesTable } from '../../lib/prepare-table'
+import StatsTable from '../../components/StatsTable.astro'
+import ViewSwitcher from '../../components/ViewSwitcher.astro'
+import ComparisonBarChart from '../../components/ComparisonBarChart.astro'
+import ComparisonLineChart from '../../components/ComparisonLineChart.astro'
+
+interface Props {
+  source?: DependencySource
+  title: string
+}
+
+const { source, title } = Astro.props
+
+function transitiveCount(record: ChartMeasurement) {
+  const counts = source ? record[source] : record
+  const value = counts?.transitiveDependencyCount?.value
+  return value != null && Number.isFinite(value) ? value : null
+}
+
+const definition: MetricDefinition = {
+  id: `${source ?? 'starter'}.transitiveDependencyCount`,
+  title,
+  valueFormat: 'count',
+  yAxisLabel: 'Dependency count',
+}
+const bar = {
+  ...definition,
+  data: starterStats
+    .flatMap((framework) => {
+      const value = transitiveCount(framework)
+      if (value == null) return []
+      return [
+        { name: framework.name, value, version: framework.frameworkVersion },
+      ]
+    })
+    .sort((a, b) => a.value - b.value || a.name.localeCompare(b.name)),
+}
+const line = monthlyComparison(
+  definition,
+  starterHistory,
+  starterStats,
+  transitiveCount,
+)
+const table = prepareTransitiveDependenciesTable(
+  bar,
+  source === 'frameworkDependencies'
+    ? 'core'
+    : source === 'firstPartyDependencies'
+      ? 'first-party'
+      : 'starter',
+)
+const options = [
+  { value: 'bar', label: 'Comparison' },
+  { value: 'line', label: 'Over time' },
+  { value: 'table', label: 'Table' },
+]
+---
+
+<ViewSwitcher
+  title={bar.title}
+  label={`${bar.title} chart type`}
+  {options}
+  defaultValue="bar"
+>
+  <ComparisonBarChart slot="bar" {...bar} />
+  <ComparisonLineChart slot="line" {...line} />
+  <StatsTable slot="table" {...table} />
+</ViewSwitcher>
