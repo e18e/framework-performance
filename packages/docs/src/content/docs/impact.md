@@ -144,3 +144,12 @@ concurrency after upgrading to these releases.
   updates the Solid Router docs to note that the `<A>` component will be
   deprecated in favor of native anchors, steering developers toward better
   practices. Merged into the Solid docs.
+
+## Void
+
+- Void added `inlinedDependencies` to its package manifest after our core
+  dependencies benchmark had to infer bundled package names from comments in
+  the generated JavaScript. The new field lists the packages Void bundles,
+  while `manifestOnlyDependencies` lists packages used only for their metadata.
+  [Benchmark request](https://github.com/voidzero-dev/void/issues/1112) ·
+  [Merged Void PR](https://github.com/voidzero-dev/void/pull/1113)
