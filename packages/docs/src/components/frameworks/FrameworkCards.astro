@@ -1,43 +1,182 @@
 ---
-import { CardGrid, LinkCard } from '@astrojs/starlight/components'
 import { frameworkRows } from '../../lib/framework-cards'
 
 const frameworks = frameworkRows
 ---
 
-<CardGrid>
+<ul class="framework-cards not-content">
   {
     frameworks.map((framework) => (
-      <LinkCard
-        title={framework.title}
-        href={`/framework/${framework.slug}/`}
-        description={`Version ${framework.version}`}
-      />
+      <li>
+        <a class="framework-card" href={`/framework/${framework.slug}/`}>
+          <span class="framework-card__name" set:html={framework.title} />
+          <span class="framework-card__chip">
+            <span class="framework-card__dot" aria-hidden="true" />
+            {framework.version === 'Unknown'
+              ? 'Version unknown'
+              : `v${framework.version}`}
+          </span>
+          <span class="framework-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="14" height="14">
+              <path
+                d="M3 8h10M9 4l4 4-4 4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+            </svg>
+          </span>
+        </a>
+      </li>
     ))
   }
-</CardGrid>
+</ul>
 
 <style>
-  :global(.framework-card-title) {
-    display: inline-flex;
-    align-items: center;
+  .framework-cards {
+    display: grid;
     gap: 0.75rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  :global(.framework-card-logo),
-  :global(.framework-card-symbol) {
-    width: 1.5rem;
-    height: 1.5rem;
+  @media (min-width: 50rem) {
+    .framework-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .framework-card {
+    --card-bg: #f7f7f3;
+    --card-hover-bg: #fff;
+    --card-icon-active-bg: #000;
+    --card-icon-active-fg: #fff;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+    height: 100%;
+    padding: 0.875rem 3.5rem 0.875rem 1rem;
+    border: 1px solid var(--ft-panel-border);
+    border-radius: var(--ft-radius);
+    background-color: var(--card-bg);
+    color: var(--sl-color-white);
+    text-decoration: none;
+    transition:
+      background-color 160ms ease-out,
+      box-shadow 160ms ease-out;
+  }
+
+  :root:not([data-theme='light']) .framework-card {
+    --card-bg: var(--ft-panel-bg);
+    --card-hover-bg: #26272c;
+    --card-icon-active-bg: #fff;
+    --card-icon-active-fg: #000;
+  }
+
+  .framework-card:hover,
+  .framework-card:focus-visible {
+    background-color: var(--card-hover-bg);
+    box-shadow: inset 0 3px 0 var(--ft-primary);
+  }
+
+  .framework-card:focus-visible {
+    outline: 2px solid var(--ft-focus);
+    outline-offset: 2px;
+  }
+
+  .framework-card__name {
+    font-size: var(--sl-text-base);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .framework-card__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.2rem 0.625rem;
+    border-radius: 999px;
+    background-color: var(--ft-secondary);
+    color: #fff;
+    font-family: var(--ft-font-nav);
+    font-size: var(--sl-text-2xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .framework-card__dot {
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  .framework-card__icon {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    translate: 0 -50%;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    transition:
+      background-color 160ms ease-out,
+      border-color 160ms ease-out,
+      color 160ms ease-out;
+  }
+
+  .framework-card__icon svg {
+    transform: rotate(-45deg);
+    transition: transform 200ms ease-out;
+  }
+
+  .framework-card:hover .framework-card__icon,
+  .framework-card:focus-visible .framework-card__icon {
+    border-color: var(--card-icon-active-bg);
+    background-color: var(--card-icon-active-bg);
+    color: var(--card-icon-active-fg);
+  }
+
+  .framework-card:hover .framework-card__icon svg,
+  .framework-card:focus-visible .framework-card__icon svg {
+    transform: rotate(0deg);
+  }
+
+  .framework-card :global(.framework-card-title) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .framework-card :global(.framework-card-logo),
+  .framework-card :global(.framework-card-symbol) {
+    width: 1.25rem;
+    height: 1.25rem;
     flex: none;
   }
 
-  :global(.framework-card-logo) {
+  .framework-card :global(.framework-card-logo) {
+    margin: 0;
     object-fit: contain;
   }
 
-  :global(.framework-card-symbol) {
+  .framework-card :global(.framework-card-symbol) {
     display: inline-grid;
     place-items: center;
     line-height: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .framework-card,
+    .framework-card__icon,
+    .framework-card__icon svg {
+      transition: none;
+    }
   }
 </style>

@@ -28,7 +28,9 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
       <ul class="legend" aria-label="Chart series">
         {series.map((item) => (
           <li>
-            <span style={`background: ${item.color}`} />
+            <span
+              style={`background: ${item.color}; border-color: ${item.color}`}
+            />
             {item.label}
           </li>
         ))}
@@ -122,11 +124,11 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
     width: 0.8rem;
     height: 0.8rem;
     border-radius: 2px;
+    border: 1px solid;
   }
 </style>
 <script>
   import {
-    barX,
     rect,
     defineChart,
     mountChart,
@@ -211,10 +213,7 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
             return logo
           }),
         )
-        const muted =
-          getComputedStyle(document.documentElement)
-            .getPropertyValue('--ft-muted')
-            .trim() || '#697586'
+        const muted = 'var(--ft-muted, #697586)'
         const format = (value: number) =>
           formatValue(value, payload.valueFormat, {
             sigFigs: 2,
@@ -232,20 +231,21 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
             }),
             ...segments
               .filter((d) => d.value > 0)
-              .map((d) => {
-                const leftRadius = d.start === 0 ? 6 : 0
-                const rightRadius = d.end === d.total ? 6 : 0
-                return decorative(
-                  barX([d], {
+              .map((d) =>
+                decorative(
+                  rect([d], {
                     x1: 'start',
                     x2: 'end',
                     y: 'name',
                     fill: d.color,
+                    fillOpacity: 0.9,
+                    stroke: d.color,
+                    strokeWidth: 1,
                     inset: SHARED_BAR_INSET,
-                    radius: [leftRadius, rightRadius, rightRadius, leftRadius],
+                    radius: 3,
                   }),
-                )
-              }),
+                ),
+              ),
             decorative(
               text(labels, {
                 x: 'total',
@@ -254,7 +254,7 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
                 anchor: 'start',
                 dx: 10,
                 fill: muted,
-                fontWeight: 600,
+                fontWeight: 500,
               }),
             ),
           ],
@@ -319,6 +319,6 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
   else initCharts()
   new MutationObserver(() => requestAnimationFrame(initCharts)).observe(
     document.documentElement,
-    { attributes: true, attributeFilter: ['class', 'data-theme'] },
+    { attributeFilter: ['class'], attributes: true },
   )
 </script>

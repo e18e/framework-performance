@@ -8,7 +8,9 @@ import type {
   InteractionHistoryDatum,
   InteractionWorkHistoryDatum,
 } from '../../lib/types'
+import ChartHeader from '../../components/ChartHeader.astro'
 import InteractionChartCaption from './InteractionChartCaption.astro'
+import InteractionChartDescription from './InteractionChartDescription.astro'
 
 interface Props {
   title: string
@@ -21,6 +23,9 @@ const valueOf = (datum: Props['data'][number], key: string) =>
   (datum as unknown as Record<string, number>)[key]!
 ---
 
+<ChartHeader {title}>
+  <InteractionChartDescription slot="description" {metric} />
+</ChartHeader>
 <StackedAreaChart
   {title}
   data={data.map((datum) => ({
@@ -38,5 +43,5 @@ const valueOf = (datum: Props['data'][number], key: string) =>
   valueFormat="ms"
   yAxisLabel={metric.yAxisLabel}
 >
-  <InteractionChartCaption slot="caption" {title} {metric} />
+  <InteractionChartCaption slot="caption" {metric} />
 </StackedAreaChart>
