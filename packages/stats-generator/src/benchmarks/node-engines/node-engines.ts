@@ -1,7 +1,7 @@
 import {
   compare,
   findMinimumForRange,
-  isLess,
+  isLessThan,
   normalize,
   normalizeRange as normalizeSemverRange,
   rangeToComparators,
@@ -79,7 +79,7 @@ export function resolveMinimumNodeVersion(entries: NodeEngineEntry[]) {
   if (version !== null) {
     for (const [range, names] of packagesByRange) {
       const reduced = solve(ranges.filter((r) => r !== range)).version
-      if (reduced === null || isLess(reduced, version)) {
+      if (reduced === null || isLessThan(reduced, version)) {
         for (const name of names) {
           imposedBy.add(name)
         }
