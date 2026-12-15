@@ -5,8 +5,16 @@
 <style>
   .overview-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-    gap: 0.5rem;
+    --overview-tiles-gap: 0.5rem;
+    /* At most three columns; each at least 10rem, so phones get two. */
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        min(100%, max(10rem, (100% - 2 * var(--overview-tiles-gap)) / 3)),
+        1fr
+      )
+    );
+    gap: var(--overview-tiles-gap);
     margin: 1.5rem 0;
     padding: 0;
     list-style: none;

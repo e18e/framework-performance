@@ -1,5 +1,6 @@
 ---
 import { formatValue } from '../lib/chart'
+import { describeChange, type Rank, type VersionChange } from '../lib/overview'
 import type { ChartValueFormat } from '../lib/types'
 
 interface Props {
@@ -7,9 +8,22 @@ interface Props {
   value: number | null | undefined
   format: ChartValueFormat
   href: string
+  change?: VersionChange | null
+  rank?: Rank | null
 }
 
-const { label, value, format, href } = Astro.props
+const { label, value, format, href, change, rank } = Astro.props
+const changeSummary =
+  value != null && change != null ? describeChange(change) : null
+const arrows = { better: ['↓', 'down'], worse: ['↑', 'up'] } as const
+const arrow =
+  changeSummary && changeSummary.direction !== 'same'
+    ? arrows[changeSummary.direction]
+    : null
+const changeText =
+  changeSummary && change
+    ? `${changeSummary.percentText} since v${change.previousVersion}`
+    : null
 ---
 
 <li class="overview-tile">
@@ -27,6 +41,37 @@ const { label, value, format, href } = Astro.props
         )
       }
     </span>
+    {
+      changeSummary && change && (
+        <span
+          class="overview-tile-change"
+          data-direction={changeSummary.direction}
+        >
+          {arrow ? (
+            <>
+              <span aria-hidden="true">{`${arrow[0]} ${changeText}`}</span>
+              <span class="sr-only">
+                {`${arrow[1]} ${changeText}, ${changeSummary.direction}`}
+              </span>
+            </>
+          ) : (
+            changeText
+          )}
+        </span>
+      )
+    }
+    {
+      value != null && rank && (
+        <span class="overview-tile-rank">
+          <span aria-hidden="true">
+            #{rank.rank} of {rank.total}
+          </span>
+          <span class="sr-only">
+            Rank {rank.rank} of {rank.total}
+          </span>
+        </span>
+      )
+    }
   </a>
 </li>
 
@@ -66,5 +111,21 @@ const { label, value, format, href } = Astro.props
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
     white-space: nowrap;
+  }
+
+  .overview-tile-change,
+  .overview-tile-rank {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+
+  .overview-tile-change[data-direction='better'] {
+    color: var(--sl-color-green-high);
+  }
+
+  .overview-tile-change[data-direction='worse'] {
+    color: var(--sl-color-red-high);
   }
 </style>
