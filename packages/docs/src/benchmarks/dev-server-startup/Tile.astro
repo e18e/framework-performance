@@ -1,7 +1,12 @@
 ---
 import type { ComponentProps } from 'astro/types'
 import OverviewTile from '../../components/OverviewTile.astro'
-import { prepareDevServerStartTimeHistory } from '../../lib/prepare-chart'
+import {
+  prepareDevServerStartTimeHistory,
+  prepareDevServerStartTimeComparison,
+  starterStats,
+} from '../../lib/prepare-chart'
+import { getRank, getVersionChange } from '../../lib/overview'
 import Charts from './FrameworkDevServerVersionCharts.astro'
 
 type Props = ComponentProps<typeof Charts>
@@ -9,6 +14,11 @@ type Props = ComponentProps<typeof Charts>
 const { data, valueFormat } = prepareDevServerStartTimeHistory(
   Astro.props.versions,
 )
+
+const change = getVersionChange(data)
+const name = Astro.props.versions.at(-1)?.name
+const entries = prepareDevServerStartTimeComparison(starterStats).data
+const rank = name ? getRank(name, entries) : null
 ---
 
 <OverviewTile
@@ -16,4 +26,6 @@ const { data, valueFormat } = prepareDevServerStartTimeHistory(
   value={data.at(-1)?.value}
   format={valueFormat}
   href="#dev-server-startup"
+  change={change}
+  rank={rank}
 />

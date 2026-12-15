@@ -1,12 +1,22 @@
 ---
 import type { ComponentProps } from 'astro/types'
 import OverviewTile from '../../components/OverviewTile.astro'
-import { prepareColdBuildTimeHistory } from '../../lib/prepare-chart'
+import {
+  prepareColdBuildTimeHistory,
+  prepareColdBuildTimeComparison,
+  starterStats,
+} from '../../lib/prepare-chart'
+import { getRank, getVersionChange } from '../../lib/overview'
 import Charts from './FrameworkBuildInstallVersionCharts.astro'
 
 type Props = ComponentProps<typeof Charts>
 
 const { data, valueFormat } = prepareColdBuildTimeHistory(Astro.props.versions)
+
+const change = getVersionChange(data)
+const name = Astro.props.versions.at(-1)?.name
+const entries = prepareColdBuildTimeComparison(starterStats).data
+const rank = name ? getRank(name, entries) : null
 ---
 
 <OverviewTile
@@ -14,4 +24,6 @@ const { data, valueFormat } = prepareColdBuildTimeHistory(Astro.props.versions)
   value={data.at(-1)?.value}
   format={valueFormat}
   href="#build-and-install-times"
+  change={change}
+  rank={rank}
 />
