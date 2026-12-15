@@ -11,7 +11,8 @@
     "lint:fix": "eslint . --fix",
     "type-check": "astro check",
     "og": "node scripts/generate-og-images.ts",
-    "test": "node --test src/lib/*.test.ts && vitest run"
+    "test": "node --test src/lib/*.test.ts && vitest run",
+    "test:a11y": "node --test src/a11y.test.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",

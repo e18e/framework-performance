@@ -18,7 +18,7 @@ interface Props {
 const { label, columns, data } = Astro.props
 ---
 
-<div class="table-scroll">
+<div class="table-scroll" role="group" aria-label={label} tabindex="0">
   <table aria-label={label}>
     <thead>
       <tr>

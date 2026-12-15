@@ -87,3 +87,9 @@ jobs:
 
       - name: Run workspace tests
         run: pnpm -r test
+
+      - name: Build docs
+        run: pnpm build:docs
+
+      - name: Check every docs page with axe
+        run: pnpm --filter @framework-performance/docs test:a11y

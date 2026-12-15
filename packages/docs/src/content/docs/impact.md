@@ -86,7 +86,7 @@ came out of the project or were influenced by its output.
 On the project's CI runner, Nuxt `4.7.0` measured against `4.6.4` a day
 apart:
 
-|                                               |            `4.6.4` |           `4.7.0` |
+| Metric                                        |            `4.6.4` |           `4.7.0` |
 | --------------------------------------------- | -----------------: | ----------------: |
 | SSR load, 1,000 `<NuxtLink>`s, 25 connections |          134 req/s |         547 req/s |
 | SSR load, 1,000 plain links, 25 connections   |          321 req/s |         701 req/s |

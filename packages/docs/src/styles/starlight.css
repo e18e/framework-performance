@@ -84,6 +84,12 @@ mobile-starlight-toc {
   }
 }
 
+/* Keep the charts' visually hidden tables from becoming scroll containers. */
+.sr-only table {
+  display: table;
+  overflow: visible;
+}
+
 /* Colours shared by the benchmark charts. */
 :root {
   --ft-text: var(--sl-color-text);
