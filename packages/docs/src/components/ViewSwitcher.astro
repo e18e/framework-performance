@@ -37,16 +37,11 @@ for (const option of options) {
     {title && <ChartTitle>{title}</ChartTitle>}
     <Select {label} {options} value={defaultValue} />
   </div>
-  {
-    options.map((option) => (
-      <div
-        data-view-panel={option.value}
-        hidden={option.value !== defaultValue}
-      >
-        <slot name={option.value} />
-      </div>
-    ))
-  }
+  {options.map((option) => (
+    <div data-view-panel={option.value} hidden={option.value !== defaultValue}>
+      <slot name={option.value} />
+    </div>
+  ))}
 </view-switcher>
 
 <style>

@@ -23,18 +23,16 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
 
 <figure {...attrs}>
   <slot name="caption" />
-  {
-    !Astro.slots.has('caption') && (
-      <ul class="legend" aria-label="Chart series">
-        {series.map((item) => (
-          <li>
-            <span style={`background: ${item.color}`} />
-            {item.label}
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  {!Astro.slots.has('caption') && (
+    <ul class="legend" aria-label="Chart series">
+      {series.map((item) => (
+        <li>
+          <span style={`background: ${item.color}`} />
+          {item.label}
+        </li>
+      ))}
+    </ul>
+  )}
   <div
     class="stacked-chart"
     data-stacked={JSON.stringify({
@@ -47,36 +45,34 @@ const { title, series, data, valueFormat = 'kb', ...attrs } = Astro.props
     <div
       class="chart-host bar-chart-host"
       style={`--row-count: ${data.length}`}
-    >
-    </div>
+    ></div>
     <div class="logo-layer" aria-hidden="true"></div>
   </div>
   <div class="sr-only">
     <table>
-      <caption>{title} data</caption>
-      <thead
-        ><tr
-          ><th scope="col">Framework</th>{
-            series.map((item) => <th scope="col">{item.label}</th>)
-          }</tr
-        ></thead
-      >
-      <tbody
-        >{
-          data.map((row) => (
-            <tr>
-              <th scope="row">{row.name}</th>
-              {series.map((item) => (
-                <td>
-                  {formatValue(row.values[item.key]!, valueFormat, {
-                    sigFigs: 2,
-                  })}
-                </td>
-              ))}
-            </tr>
-          ))
-        }</tbody
-      >
+      <caption>{title}data</caption>
+      <thead>
+        <tr>
+          <th scope="col">Framework</th>
+          {series.map((item) => (
+            <th scope="col">{item.label}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((row) => (
+          <tr>
+            <th scope="row">{row.name}</th>
+            {series.map((item) => (
+              <td>
+                {formatValue(row.values[item.key]!, valueFormat, {
+                  sigFigs: 2,
+                })}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
     </table>
   </div>
 </figure>

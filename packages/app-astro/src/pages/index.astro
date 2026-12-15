@@ -14,17 +14,15 @@ const entries = await testData()
   <body>
     <table>
       <tbody>
-        {
-          entries.map((entry) => (
-            <tr>
-              <td>{entry.id}</td>
-              <td>{entry.name}</td>
-              <td>
-                <a href={`/server-side-rendered/${entry.id}`}>View →</a>
-              </td>
-            </tr>
-          ))
-        }
+        {entries.map((entry) => (
+          <tr>
+            <td>{entry.id}</td>
+            <td>{entry.name}</td>
+            <td>
+              <a href={`/server-side-rendered/${entry.id}`}>View →</a>
+            </td>
+          </tr>
+        ))}
       </tbody>
     </table>
   </body>

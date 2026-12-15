@@ -14,13 +14,11 @@ const { label, options, value } = Astro.props
 ---
 
 <select class="select" aria-label={label}>
-  {
-    options.map((option) => (
-      <option value={option.value} selected={option.value === value}>
-        {option.label}
-      </option>
-    ))
-  }
+  {options.map((option) => (
+    <option value={option.value} selected={option.value === value}>
+      {option.label}
+    </option>
+  ))}
 </select>
 
 <style>

@@ -17,12 +17,10 @@ interface Props {
 const tests = [Astro.props.test].flat()
 ---
 
-{
-  tests.every(isMeasurementShown) ? (
-    <slot />
-  ) : (
-    <slot name="fallback">
-      <p>This benchmark is in review. Results are coming soon.</p>
-    </slot>
-  )
-}
+{tests.every(isMeasurementShown) ? (
+  <slot />
+) : (
+  <slot name="fallback">
+    <p>This benchmark is in review. Results are coming soon.</p>
+  </slot>
+)}

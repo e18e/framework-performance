@@ -17,12 +17,12 @@ const { bar, line } = Astro.props
     class="comparison-composition-select"
     aria-label={`${bar.title} chart type`}
   >
-    <option value="bar" selected>Comparison</option>
-    {
-      bar.data.some((datum) => datum.range) && (
-        <option value="variance">Variance</option>
-      )
-    }
+    <option value="bar" selected>
+      Comparison
+    </option>
+    {bar.data.some((datum) => datum.range) && (
+      <option value="variance">Variance</option>
+    )}
     <option value="line">Over time</option>
   </select>
 
@@ -30,13 +30,11 @@ const { bar, line } = Astro.props
     <ComparisonBarChart {...bar} />
   </div>
 
-  {
-    bar.data.some((datum) => datum.range) && (
-      <div data-view-panel="variance" hidden>
-        <ComparisonBarChart {...bar} view="variance" />
-      </div>
-    )
-  }
+  {bar.data.some((datum) => datum.range) && (
+    <div data-view-panel="variance" hidden>
+      <ComparisonBarChart {...bar} view="variance" />
+    </div>
+  )}
 
   <div data-view-panel="line" hidden>
     <ComparisonLineChart {...line} />

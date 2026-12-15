@@ -19,44 +19,40 @@ const hasMeasurements = versions.some(
 )
 ---
 
-{
-  hasMeasurements ? (
-    <BenchmarkStack>
-      <VersionLineChart
-        {...prepareSSRTotalRequestsHistory(versions, testsKey)}
-      />
+{hasMeasurements ? (
+  <BenchmarkStack>
+    <VersionLineChart {...prepareSSRTotalRequestsHistory(versions, testsKey)} />
 
-      <VersionLineChart
-        {...prepareSSRLatencyHistory(versions, 25, 'p99Latency', testsKey)}
-      />
-      <VersionLineChart
-        {...prepareSSRLatencyHistory(versions, 50, 'p99Latency', testsKey)}
-      />
-      <VersionLineChart
-        {...prepareSSRLatencyHistory(versions, 100, 'p99Latency', testsKey)}
-      />
+    <VersionLineChart
+      {...prepareSSRLatencyHistory(versions, 25, 'p99Latency', testsKey)}
+    />
+    <VersionLineChart
+      {...prepareSSRLatencyHistory(versions, 50, 'p99Latency', testsKey)}
+    />
+    <VersionLineChart
+      {...prepareSSRLatencyHistory(versions, 100, 'p99Latency', testsKey)}
+    />
 
-      <VersionLineChart
-        {...prepareSSRLatencyHistory(versions, 25, 'p90Latency', testsKey)}
-      />
-      <VersionLineChart
-        {...prepareSSRLatencyHistory(versions, 50, 'p90Latency', testsKey)}
-      />
-      <VersionLineChart
-        {...prepareSSRLatencyHistory(versions, 100, 'p90Latency', testsKey)}
-      />
+    <VersionLineChart
+      {...prepareSSRLatencyHistory(versions, 25, 'p90Latency', testsKey)}
+    />
+    <VersionLineChart
+      {...prepareSSRLatencyHistory(versions, 50, 'p90Latency', testsKey)}
+    />
+    <VersionLineChart
+      {...prepareSSRLatencyHistory(versions, 100, 'p90Latency', testsKey)}
+    />
 
-      <VersionLineChart
-        {...prepareSSRLatencyHistory(versions, 25, 'p75Latency', testsKey)}
-      />
-      <VersionLineChart
-        {...prepareSSRLatencyHistory(versions, 50, 'p75Latency', testsKey)}
-      />
-      <VersionLineChart
-        {...prepareSSRLatencyHistory(versions, 100, 'p75Latency', testsKey)}
-      />
-    </BenchmarkStack>
-  ) : (
-    <p>No measurements available for this test.</p>
-  )
-}
+    <VersionLineChart
+      {...prepareSSRLatencyHistory(versions, 25, 'p75Latency', testsKey)}
+    />
+    <VersionLineChart
+      {...prepareSSRLatencyHistory(versions, 50, 'p75Latency', testsKey)}
+    />
+    <VersionLineChart
+      {...prepareSSRLatencyHistory(versions, 100, 'p75Latency', testsKey)}
+    />
+  </BenchmarkStack>
+) : (
+  <p>No measurements available for this test.</p>
+)}

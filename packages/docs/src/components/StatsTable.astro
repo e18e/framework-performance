@@ -22,32 +22,28 @@ const { label, columns, data } = Astro.props
   <table aria-label={label}>
     <thead>
       <tr>
-        {
-          columns.map(({ alignment = 'center', header }) => (
-            <th scope="col" class={`${alignment}-column`}>
-              {header}
-            </th>
-          ))
-        }
+        {columns.map(({ alignment = 'center', header }) => (
+          <th scope="col" class={`${alignment}-column`}>
+            {header}
+          </th>
+        ))}
       </tr>
     </thead>
     <tbody>
-      {
-        data.map((row) => (
-          <tr>
-            {columns.map(({ key, alignment = 'center', href, nameCell }) => {
-              const url = href?.(row)
-              const value = String(row[key] ?? '')
-              const content = url ? <a href={url}>{value}</a> : value
-              return (
-                <td class={`${alignment}-column`}>
-                  {nameCell ? <strong>{content}</strong> : content}
-                </td>
-              )
-            })}
-          </tr>
-        ))
-      }
+      {data.map((row) => (
+        <tr>
+          {columns.map(({ key, alignment = 'center', href, nameCell }) => {
+            const url = href?.(row)
+            const value = String(row[key] ?? '')
+            const content = url ? <a href={url}>{value}</a> : value
+            return (
+              <td class={`${alignment}-column`}>
+                {nameCell ? <strong>{content}</strong> : content}
+              </td>
+            )
+          })}
+        </tr>
+      ))}
     </tbody>
   </table>
 </div>

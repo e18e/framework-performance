@@ -47,12 +47,11 @@ const chartPayload = JSON.stringify({
       class="comparison-chart-host bar-chart-host"
       data-view={view}
       style={`--row-count: ${chartData.length}`}
-    >
-    </div>
+    ></div>
     <div class="comparison-logo-layer" aria-hidden="true"></div>
     <div class="comparison-chart-data sr-only">
       <table aria-label={`${title} data`}>
-        <caption>{title} data</caption>
+        <caption>{title}data</caption>
         <thead>
           <tr>
             <th scope="col">Framework</th>
@@ -60,18 +59,16 @@ const chartPayload = JSON.stringify({
           </tr>
         </thead>
         <tbody>
-          {
-            chartData.map((datum) => (
-              <tr>
-                <th scope="row">{datum.name}</th>
-                <td>
-                  {formatValue(datum.value, valueFormat, {
-                    sigFigs: 2,
-                  })}
-                </td>
-              </tr>
-            ))
-          }
+          {chartData.map((datum) => (
+            <tr>
+              <th scope="row">{datum.name}</th>
+              <td>
+                {formatValue(datum.value, valueFormat, {
+                  sigFigs: 2,
+                })}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

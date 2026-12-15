@@ -6,15 +6,13 @@ const frameworks = frameworkRows
 ---
 
 <CardGrid>
-  {
-    frameworks.map((framework) => (
-      <LinkCard
-        title={framework.title}
-        href={`/framework/${framework.slug}/`}
-        description={`Version ${framework.version}`}
-      />
-    ))
-  }
+  {frameworks.map((framework) => (
+    <LinkCard
+      title={framework.title}
+      href={`/framework/${framework.slug}/`}
+      description={`Version ${framework.version}`}
+    />
+  ))}
 </CardGrid>
 
 <style>

@@ -36,7 +36,7 @@ const chartPayload = JSON.stringify({ title, rows })
     <div class="baseline-logo-layer" aria-hidden="true"></div>
     <div class="sr-only">
       <table aria-label={`${title} data`}>
-        <caption>{title} data</caption>
+        <caption>{title}data</caption>
         <thead>
           <tr>
             <th scope="col">Framework</th>
@@ -44,14 +44,12 @@ const chartPayload = JSON.stringify({ title, rows })
           </tr>
         </thead>
         <tbody>
-          {
-            rows.map((row) => (
-              <tr>
-                <th scope="row">{row.name}</th>
-                <td>{row.year ?? row.note}</td>
-              </tr>
-            ))
-          }
+          {rows.map((row) => (
+            <tr>
+              <th scope="row">{row.name}</th>
+              <td>{row.year ?? row.note}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

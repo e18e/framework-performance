@@ -31,69 +31,67 @@ const latestChange =
 const latestChangeLabel = formatLatestChange(latestChange)
 ---
 
-{
-  hasChartData ? (
-    <figure class="version-line-chart">
-      <figcaption class="version-line-chart-heading">
-        <div>
-          <p class="version-line-chart-title">{title}</p>
-          {description ? <p>{description}</p> : null}
-        </div>
-        {latestDatum?.value != null ? (
-          <div class="version-line-chart-latest">
-            <span class="version-line-chart-latest-label">
-              Latest · v{latestDatum.name}
-            </span>
-            <strong>
-              {formatValue(latestDatum.value, valueFormat, {
-                sigFigs: 2,
-              })}
-            </strong>
-            {latestChangeLabel ? (
-              <span class="version-line-chart-change">
-                {latestChangeLabel} from previous
-              </span>
-            ) : null}
-          </div>
-        ) : null}
-      </figcaption>
-      <div class="version-line-chart-wrapper" data-version-line={chartPayload}>
-        <div class="version-line-chart-host" />
-        <div class="version-line-chart-data sr-only">
-          <table>
-            <caption>{title} data</caption>
-            <thead>
-              <tr>
-                <th scope="col">Framework version</th>
-                <th scope="col">{yAxisLabel}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {chartData.map((datum) => (
-                <tr>
-                  <th scope="row">{datum.name}</th>
-                  <td>
-                    {datum.value == null
-                      ? '—'
-                      : formatValue(datum.value, valueFormat, {
-                          sigFigs: 2,
-                        })}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p>
-            The latest release is shown as a filled point; earlier releases use
-            outlined points.
-          </p>
-        </div>
+{hasChartData ? (
+  <figure class="version-line-chart">
+    <figcaption class="version-line-chart-heading">
+      <div>
+        <p class="version-line-chart-title">{title}</p>
+        {description ? <p>{description}</p> : null}
       </div>
-    </figure>
-  ) : (
-    <p>No measurements available for this test.</p>
-  )
-}
+      {latestDatum?.value != null ? (
+        <div class="version-line-chart-latest">
+          <span class="version-line-chart-latest-label">
+            Latest · v{latestDatum.name}
+          </span>
+          <strong>
+            {formatValue(latestDatum.value, valueFormat, {
+              sigFigs: 2,
+            })}
+          </strong>
+          {latestChangeLabel ? (
+            <span class="version-line-chart-change">
+              {latestChangeLabel} from previous
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </figcaption>
+    <div class="version-line-chart-wrapper" data-version-line={chartPayload}>
+      <div class="version-line-chart-host" />
+      <div class="version-line-chart-data sr-only">
+        <table>
+          <caption>{title} data</caption>
+          <thead>
+            <tr>
+              <th scope="col">Framework version</th>
+              <th scope="col">{yAxisLabel}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {chartData.map((datum) => (
+              <tr>
+                <th scope="row">{datum.name}</th>
+                <td>
+                  {datum.value == null
+                    ? '—'
+                    : formatValue(datum.value, valueFormat, {
+                        sigFigs: 2,
+                      })}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>
+          The latest release is shown as a filled point; earlier releases use
+          outlined points.
+        </p>
+      </div>
+    </div>
+  </figure>
+) : (
+  <p>No measurements available for this test.</p>
+)}
 
 <style
   define:vars={{

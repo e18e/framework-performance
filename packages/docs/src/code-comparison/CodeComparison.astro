@@ -32,76 +32,72 @@ const tabs = await Promise.all(
 
 <code-comparison>
   <div role="tablist" aria-label="Framework">
-    {
-      tabs.map(({ name, slug, logo, tabId, panelId }, index) => (
-        <button
-          type="button"
-          role="tab"
-          id={tabId}
-          aria-controls={panelId}
-          aria-selected={index === 0 ? 'true' : 'false'}
-          tabindex={index === 0 ? 0 : -1}
-          data-framework={slug}
-          title={name}
-          class="code-comparison-tab"
-        >
-          {logo == null ? (
-            <span class="code-comparison-symbol" aria-hidden="true">
-              ◼
-            </span>
-          ) : (
-            <Fragment>
-              <img
-                class:list={[
-                  'code-comparison-logo',
-                  logo.light != null && 'framework-logo--dark',
-                ]}
-                src={logo.dark}
-                alt=""
-              />
-              {logo.light != null && (
-                <img
-                  class="code-comparison-logo framework-logo--light"
-                  src={logo.light}
-                  alt=""
-                />
-              )}
-            </Fragment>
-          )}
-          <span class="sr-only">{name}</span>
-        </button>
-      ))
-    }
-  </div>
-  {
-    tabs.map(({ name, docs, Content, tabId, panelId }, index) => (
-      <div
-        role="tabpanel"
-        id={panelId}
-        aria-labelledby={tabId}
-        hidden={index !== 0}
+    {tabs.map(({ name, slug, logo, tabId, panelId }, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={tabId}
+        aria-controls={panelId}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        tabindex={index === 0 ? 0 : -1}
+        data-framework={slug}
+        title={name}
+        class="code-comparison-tab"
       >
-        {Content == null ? (
-          <p>
-            Not documented for {name} yet.{' '}
-            <a href="https://github.com/e18e/framework-performance/issues/111">
-              Contribute this example
-            </a>
-            .
-          </p>
+        {logo == null ? (
+          <span class="code-comparison-symbol" aria-hidden="true">
+            ◼
+          </span>
         ) : (
           <Fragment>
-            <Content />
-            {docs != null && (
-              <p>
-                <a href={docs}>{name} documentation</a>
-              </p>
+            <img
+              class:list={[
+                'code-comparison-logo',
+                logo.light != null && 'framework-logo--dark',
+              ]}
+              src={logo.dark}
+              alt=""
+            />
+            {logo.light != null && (
+              <img
+                class="code-comparison-logo framework-logo--light"
+                src={logo.light}
+                alt=""
+              />
             )}
           </Fragment>
         )}
-      </div>
-    ))
-  }
+        <span class="sr-only">{name}</span>
+      </button>
+    ))}
+  </div>
+  {tabs.map(({ name, docs, Content, tabId, panelId }, index) => (
+    <div
+      role="tabpanel"
+      id={panelId}
+      aria-labelledby={tabId}
+      hidden={index !== 0}
+    >
+      {Content == null ? (
+        <p>
+          Not documented for {name} yet.{' '}
+          <a href="https://github.com/e18e/framework-performance/issues/111">
+            Contribute this example
+          </a>
+          .
+        </p>
+      ) : (
+        <Fragment>
+          <Content />
+          {docs != null && (
+            <p>
+              <a href={docs}>{name} documentation</a>
+            </p>
+          )}
+        </Fragment>
+      )}
+    </div>
+  ))}
 </code-comparison>
 
 <style>

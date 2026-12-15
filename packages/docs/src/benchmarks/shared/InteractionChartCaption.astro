@@ -16,23 +16,19 @@ const { title, metric = LIGHTHOUSE_INTERACTION } = Astro.props
   {title && <p class="interaction-chart-title">{title}</p>}
   <p>{metric.summary}</p>
   <ul class="phase-descriptions">
-    {
-      metric.parts.map(({ label, description }) => (
-        <li>
-          The <strong>{label.toLowerCase()}</strong>, {description}
-        </li>
-      ))
-    }
+    {metric.parts.map(({ label, description }) => (
+      <li>
+        The <strong>{label.toLowerCase()}</strong>, {description}
+      </li>
+    ))}
   </ul>
   <ul class="legend" aria-hidden="true">
-    {
-      metric.parts.map(({ label, color }) => (
-        <li>
-          <span class="swatch" style={`background: ${color}`} />
-          {label}
-        </li>
-      ))
-    }
+    {metric.parts.map(({ label, color }) => (
+      <li>
+        <span class="swatch" style={`background: ${color}`} />
+        {label}
+      </li>
+    ))}
   </ul>
 </figcaption>
 
