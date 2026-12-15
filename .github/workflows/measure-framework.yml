@@ -1,8 +1,5 @@
 name: Framework benchmarks
 
-env:
-  CHROME_PATH: /usr/bin/google-chrome
-
 on:
   workflow_call:
     inputs:
@@ -437,6 +434,9 @@ jobs:
         working-directory: ./packages/${{ matrix.framework.package }}
         run: pnpm build
 
+      - name: Set up benchmark Chrome
+        uses: ./.github/actions/setup-chrome
+
       - name: Run client-side rendered benchmark
         run: pnpm --filter @framework-performance/stats-generator run:client-side-rendered ${{ matrix.framework.name }}
 
@@ -479,6 +479,9 @@ jobs:
       - name: Build app
         working-directory: ./packages/${{ matrix.framework.package }}
         run: pnpm build
+
+      - name: Set up benchmark Chrome
+        uses: ./.github/actions/setup-chrome
 
       - name: Run ssr lighthouse benchmark
         run: pnpm --filter @framework-performance/stats-generator run:ssr-lighthouse ${{ matrix.framework.name }}
@@ -525,6 +528,9 @@ jobs:
           COMPRESS_PUBLIC_ASSETS: 'true'
         run: pnpm build
 
+      - name: Set up benchmark Chrome
+        uses: ./.github/actions/setup-chrome
+
       - name: Run initial load benchmark
         run: pnpm --filter @framework-performance/stats-generator run:ssr-initial-load ${{ matrix.framework.name }}
 
@@ -570,6 +576,9 @@ jobs:
           COMPRESS_PUBLIC_ASSETS: 'true'
         run: pnpm build
 
+      - name: Set up benchmark Chrome
+        uses: ./.github/actions/setup-chrome
+
       - name: Run initial load images benchmark
         run: pnpm --filter @framework-performance/stats-generator run:ssr-initial-load-images ${{ matrix.framework.name }}
 
@@ -614,6 +623,9 @@ jobs:
         env:
           COMPRESS_PUBLIC_ASSETS: 'true'
         run: pnpm build
+
+      - name: Set up benchmark Chrome
+        uses: ./.github/actions/setup-chrome
 
       - name: Run initial load framework images benchmark
         run: pnpm --filter @framework-performance/stats-generator run:ssr-initial-load-framework-images ${{ matrix.framework.name }}

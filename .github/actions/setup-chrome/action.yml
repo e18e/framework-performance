@@ -1,0 +1,40 @@
+name: Set up benchmark Chrome
+description: Cache and verify the same Chrome for Testing build for all browser benchmarks.
+inputs:
+  version:
+    description: Exact Chrome for Testing version for Linux x64
+    default: '158.0.8127.88'
+runs:
+  using: composite
+  steps:
+    - name: Cache Chrome for Testing
+      id: chrome-cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/chrome-linux64
+        key: chrome-for-testing-linux64-${{ inputs.version }}
+
+    - name: Download Chrome on cache miss
+      if: steps.chrome-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/chrome.zip" \
+          "https://storage.googleapis.com/chrome-for-testing-public/$VERSION/linux64/chrome-linux64.zip"
+        unzip -q -o "$RUNNER_TEMP/chrome.zip" -d "$RUNNER_TEMP"
+
+    - name: Verify and select Chrome
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        chrome="$RUNNER_TEMP/chrome-linux64/chrome"
+        actual=$("$chrome" --version | sed 's/[[:space:]]*$//')
+        echo "$actual"
+        if [[ "${actual##* }" != "$VERSION" ]]; then
+          echo "::error::Expected Chrome $VERSION, got $actual"
+          exit 1
+        fi
+        echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
+        echo "BROWSER_VERSION=$actual" >> "$GITHUB_ENV"
