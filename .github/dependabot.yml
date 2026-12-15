@@ -1,11 +1,25 @@
 version: 2
 updates:
-  # Workspace packages (docs + stats-generator)
+  # Workspace packages
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
       interval: 'weekly'
       day: 'friday'
+    open-pull-requests-limit: 10
     groups:
       workspace-deps:
         patterns: ['*']
+        update-types:
+          - 'minor'
+          - 'patch'
+        # Give each benchmark dependency its own PR so we can isolate changes in results.
+        exclude-patterns:
+          - 'autocannon'
+          - 'baseline-detector'
+          - 'core-js-compat'
+          - 'lighthouse'
+          - 'puppeteer-core'
+          - 'tinybench'
+          - 'verkit'
+          - 'yaml'

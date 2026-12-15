@@ -218,6 +218,10 @@ previous results.
 
 Open a [New Benchmark issue](https://github.com/e18e/framework-performance/issues/new?template=03-new-benchmark.yml) and get approval before starting work. Use the issue to discuss how the benchmark fits into the roadmap and what it would help us learn.
 
+### Working on Benchmarks
+
+If you add a dependency to `packages/stats-generator` that affects how benchmarks run or how results are calculated, add its name to `workspace-deps.exclude-patterns` in [`.github/dependabot.yml`](./.github/dependabot.yml). Dependabot will open a separate PR for each update so reviewers can isolate its effect on benchmark results.
+
 ### Adding a New Framework
 
 Our current focus is meta-frameworks. To propose one, open a [New Meta-framework issue](https://github.com/e18e/framework-performance/issues/new?template=01-new-meta-framework.yml) and get approval before starting work.
