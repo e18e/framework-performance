@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from 'vitest'
 import { page } from 'vitest/browser'
-import { SHARED_CHART_HEIGHT } from '../lib/chart'
+import '../styles/bar-chart.css'
 import './StackedBarChart.astro?astro&type=style&index=0&lang.css'
 import { expectNoAxeViolations, render } from './test/browser'
 
@@ -30,12 +30,13 @@ beforeAll(async () => {
   await import('./StackedBarChart.astro?astro&type=script&index=0&lang.ts')
 })
 
-test('fills its container width at the fixed chart height', async () => {
+test('fills its container width at the height reserved for six rows', async () => {
+  const height = 6 * 44 + 12
+  const host = chart().querySelector<HTMLElement>('.bar-chart-host')!
+  expect(getComputedStyle(host).height).toBe(`${height}px`)
   for (const width of [1200, 500]) {
     await page.viewport(width, 900)
-    await expect
-      .poll(svgSize)
-      .toEqual({ width: chart().clientWidth, height: SHARED_CHART_HEIGHT })
+    await expect.poll(svgSize).toEqual({ width: chart().clientWidth, height })
   }
   await page.viewport(1200, 900)
 })
@@ -58,8 +59,9 @@ test('lines each logo up with its own row', async () => {
 
   const boxes = logos().map((logo) => logo.getBoundingClientRect())
   const tops = boxes.map((box) => box.top)
-  expect(tops).toEqual([...tops].sort((a, b) => a - b))
-  expect(new Set(tops).size).toBe(boxes.length)
+  expect(
+    tops.slice(1).map((top, index) => Math.round(top - tops[index]!)),
+  ).toEqual([44, 44, 44, 44, 44])
   expect(new Set(boxes.map((box) => Math.round(box.left))).size).toBe(1)
 })
 
@@ -68,7 +70,7 @@ test('lists every series in the legend', () => {
     Array.from(document.querySelectorAll('.legend li'), (item) =>
       item.textContent?.trim(),
     ),
-  ).toEqual(['Production', 'Development', 'Compiled'])
+  ).toEqual(['Production', 'Development', 'Compiled / Vendored'])
 })
 
 test('has a data table with each segment', () => {
@@ -77,7 +79,7 @@ test('has a data table with each segment', () => {
     'Framework',
     'Production',
     'Development',
-    'Compiled',
+    'Compiled / Vendored',
   ])
   expect(rows).toContainEqual(['Next.js', '180', '90', '5'])
   expect(rows).toContainEqual(['Baseline HTML', '1', '0', '0'])
