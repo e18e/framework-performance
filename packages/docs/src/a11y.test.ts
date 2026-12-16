@@ -1,14 +1,13 @@
 import { strict as assert } from 'node:assert'
 import { existsSync, globSync, readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { extname, join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import type { AxeResults } from 'axe-core'
 import { chromium, type Browser, type Page } from 'playwright'
 
-const dist = fileURLToPath(new URL('../dist', import.meta.url))
-const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+const dist = join(import.meta.dirname, '../dist')
+const axePath = fileURLToPath(import.meta.resolve('axe-core/axe.min.js'))
 const origin = 'http://docs.test'
 
 const pages = globSync('**/*.html', { cwd: dist })
@@ -32,7 +31,7 @@ async function openPage(browser: Browser, path: string, theme: string) {
     (value) => localStorage.setItem('starlight-theme', value),
     theme,
   )
-  await page.goto(`${origin}${path}`, { waitUntil: 'networkidle' })
+  await page.goto(`${origin}${path}`)
   // Starlight makes overflowing code blocks focusable shortly after load.
   await page.waitForFunction(() =>
     [...document.querySelectorAll('pre')].every(
