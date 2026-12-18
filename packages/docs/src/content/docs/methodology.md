@@ -361,7 +361,7 @@ Current pinned dependencies are listed in each project's `package.json`:
   - Next.js, Pracht and React Router compress assets at runtime.
   - For fairer comparisons, we enable Nitro’s build-time compression for Nuxt
     and TanStack Start. It’s off by default.
-  - Astro serves public assets without HTTP compression.
+  - Astro serves public assets without [HTTP compression](https://github.com/withastro/roadmap/discussions/1293).
 - TanStack Start's runtime app replaces the global `Response` constructor with
   srvx's `FastResponse` to improve Node.js throughput. Its Dev Time starter keeps
   the generated setup.
