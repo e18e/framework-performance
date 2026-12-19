@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { getTestData } from '../data/test-data'
-import type { TableEntry } from '../../../testdata/src/ssr'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -8,7 +7,7 @@ export const Route = createFileRoute('/')({
 })
 
 function Home() {
-  const data: TableEntry[] = Route.useLoaderData()
+  const data = Route.useLoaderData()
 
   return (
     <table>

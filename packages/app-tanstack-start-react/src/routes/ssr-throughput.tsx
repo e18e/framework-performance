@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getTestData } from '../data/test-data'
-import type { TableEntry } from '../../../testdata/src/ssr'
 
 export const Route = createFileRoute('/ssr-throughput')({
   component: SSRThroughputPage,
@@ -8,7 +7,7 @@ export const Route = createFileRoute('/ssr-throughput')({
 })
 
 function SSRThroughputPage() {
-  const data: TableEntry[] = Route.useLoaderData()
+  const data = Route.useLoaderData()
 
   return (
     <table>

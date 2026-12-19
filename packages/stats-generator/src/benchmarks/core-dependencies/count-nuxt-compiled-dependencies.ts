@@ -8,8 +8,11 @@ import type { PackageJson } from '../../types.ts'
 export function countNuxtCompiledDependencies({
   inlinedDependencies,
 }: PackageJson): number {
+  // Restore the missing-key error once the re-runs reach Nuxt 4.7.1.
+  if (inlinedDependencies === undefined) return 0
+
   if (
-    !inlinedDependencies ||
+    inlinedDependencies === null ||
     typeof inlinedDependencies !== 'object' ||
     Array.isArray(inlinedDependencies)
   ) {
