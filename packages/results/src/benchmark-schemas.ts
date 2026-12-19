@@ -153,18 +153,29 @@ export const CoreJsBenchmark = BaseBenchmark.extend({
   unnecessaryModules: z.array(z.string()),
 })
 
+const BaselineStatus = z.union([
+  z.literal('high'),
+  z.literal('low'),
+  z.literal(false),
+])
+
 export const BrowserBaselineBenchmark = BaseBenchmark.extend({
   project: z.literal('starter'),
   name: z.literal('browserBaseline'),
-  baselineStatus: z.union([
-    z.literal('high'),
-    z.literal('low'),
-    z.literal(false),
-    z.null(),
-  ]),
+  baselineStatus: BaselineStatus.nullable(),
   baselineYear: z.number().nullable(),
-  baselineReason: z.string().nullable(),
+  baselineReason: z.array(z.string()).nullable(),
   baselineFeatureCount: createValueWithUnit('count', z.number().nonnegative()),
+  // Missing from results saved before the scan kept the features
+  baselineFeatures: z
+    .array(
+      z.object({
+        id: z.string(),
+        status: BaselineStatus,
+        year: z.number().nullable(),
+      }),
+    )
+    .optional(),
 })
 
 export const MinimumNodeVersionBenchmark = BaseBenchmark.extend({

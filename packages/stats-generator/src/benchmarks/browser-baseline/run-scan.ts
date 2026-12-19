@@ -3,9 +3,11 @@ import { access, copyFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
+  baselineStatusOf,
   detectBaselineTargetForFeatures,
   detectBaselineYearForFeatures,
   detectFeatures,
+  yearOf,
 } from 'baseline-detector'
 import { glob } from 'tinyglobby'
 import { packagesDir } from '../../utils/paths.ts'
@@ -13,14 +15,6 @@ import { benchmarkOutputPath } from '../../utils/paths.ts'
 import { writeJsonFile } from '../../utils/files.ts'
 
 import type { TestConfig } from '../../types.ts'
-
-type BaselineStatus = ReturnType<
-  typeof BrowserBaselineBenchmark.parse
->['baselineStatus']
-type BrowserBaselineTarget = {
-  status: BaselineStatus
-  reason: string | null
-}
 
 const IGNORED_BUILD_SEGMENTS = [
   '/build/',
@@ -39,17 +33,6 @@ const IGNORED_BUILD_FILES = [
   '/shims.js',
 ]
 const SOURCE_FILE_GLOB = '**/*.{js,jsx,mjs,cjs,ts,mts,cts,tsx,vue,svelte}'
-
-function normalizeBaselineTarget(
-  featureIds: string[],
-  target: Awaited<ReturnType<typeof detectBaselineTargetForFeatures>>,
-): BrowserBaselineTarget {
-  if (featureIds.length === 0) {
-    return { status: null, reason: null }
-  }
-
-  return target
-}
 
 function isBrowserSourceFile(filePath: string) {
   const normalized = `/${filePath.split('\\').join('/')}`
@@ -114,35 +97,47 @@ export async function runBrowserBaselineScan(
         'starter-void',
       ].includes(packageName)
     ) {
-      for (const features of featuresByFile.values())
-        features.delete('temporal')
+      for (const features of featuresByFile.values()) {
+        for (const feature of features) {
+          if (feature.id === 'temporal') features.delete(feature)
+        }
+      }
     }
-    const [detectedTarget, detectedBaselineYear] = await Promise.all([
-      detectBaselineTargetForFeatures(featuresByFile),
-      detectBaselineYearForFeatures(featuresByFile),
-    ])
     const featureIds = [
-      ...new Set([...featuresByFile.values()].flatMap((ids) => [...ids])),
+      ...new Set(
+        [...featuresByFile.values()].flatMap((features) =>
+          [...features].map((feature) => feature.id),
+        ),
+      ),
     ].sort()
-    const target = normalizeBaselineTarget(featureIds, detectedTarget)
+    const target =
+      featureIds.length === 0
+        ? null
+        : detectBaselineTargetForFeatures(featuresByFile)
     const stats = BrowserBaselineBenchmark.parse({
       project: 'starter',
       name: 'browserBaseline',
-      baselineStatus: target.status,
-      baselineYear: featureIds.length === 0 ? null : detectedBaselineYear,
-      baselineReason: target.reason,
+      baselineStatus: target?.status ?? null,
+      baselineYear:
+        target === null ? null : detectBaselineYearForFeatures(featuresByFile),
+      baselineReason: target?.reasons.length ? target.reasons : null,
       baselineFeatureCount: { value: featureIds.length, unit: 'count' },
+      baselineFeatures: featureIds.map((id) => ({
+        id,
+        status: baselineStatusOf(id),
+        year: yearOf(id),
+      })),
     })
 
     const label =
-      target.status === null
+      stats.baselineStatus === null
         ? 'none'
-        : target.status === false
+        : stats.baselineStatus === false
           ? 'limited'
-          : target.status
+          : stats.baselineStatus
     console.info(`  Detected ${featureIds.length} web platform feature(s).`)
     console.info(
-      `  Baseline target: ${label}${target.reason ? ` (${target.reason})` : ''}`,
+      `  Baseline target: ${label}${stats.baselineReason ? ` (${stats.baselineReason.join(', ')})` : ''}`,
     )
 
     const outputPath = benchmarkOutputPath(
