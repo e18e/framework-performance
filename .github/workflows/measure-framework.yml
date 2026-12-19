@@ -274,8 +274,9 @@ jobs:
         if: contains(matrix.framework.measurements, 'dependencyCounts')
         working-directory: ./packages/${{ matrix.framework.package }}
         run: |
-          (npx @e18e/cli@0.5.0 analyze --json || true) |
-            node ../stats-generator/src/scripts/format-e18e-stats.ts e18e-stats.json
+          report="$RUNNER_TEMP/e18e-report.json"
+          npx @e18e/cli@0.5.0 analyze --json > "$report" || true
+          node ../stats-generator/src/scripts/format-e18e-stats.ts e18e-stats.json < "$report"
 
       - name: Collect core dependency stats
         if: contains(matrix.framework.measurements, 'dependencyCounts')
