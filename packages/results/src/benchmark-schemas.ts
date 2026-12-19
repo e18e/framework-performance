@@ -166,16 +166,13 @@ export const BrowserBaselineBenchmark = BaseBenchmark.extend({
   baselineYear: z.number().nullable(),
   baselineReason: z.array(z.string()).nullable(),
   baselineFeatureCount: createValueWithUnit('count', z.number().nonnegative()),
-  // Missing from results saved before the scan kept the features
-  baselineFeatures: z
-    .array(
-      z.object({
-        id: z.string(),
-        status: BaselineStatus,
-        year: z.number().nullable(),
-      }),
-    )
-    .optional(),
+  baselineFeatures: z.array(
+    z.object({
+      id: z.string(),
+      status: BaselineStatus,
+      year: z.number().nullable(),
+    }),
+  ),
 })
 
 export const MinimumNodeVersionBenchmark = BaseBenchmark.extend({
