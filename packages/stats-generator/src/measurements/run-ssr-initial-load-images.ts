@@ -1,4 +1,4 @@
-import { runInitialLoadBenchmark } from '../benchmarks/initial-load/run-initial-load-benchmark.ts'
+import { runInitialLoad } from '../benchmarks/initial-load/run-initial-load.ts'
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
 import { benchmarkOutputPath } from '../utils/paths.ts'
 import {
@@ -12,12 +12,12 @@ async function main() {
     getBenchmarkContext({ project: 'app' })
   requireMeasurements(framework, ['ssrInitialLoadImages'])
 
-  const jpegResult = await runInitialLoadBenchmark(
+  const jpegResult = await runInitialLoad(
     framework,
     projectConfig,
     measurementsConfig.ssrInitialLoadImages.paths.jpeg,
   )
-  const webpResult = await runInitialLoadBenchmark(
+  const webpResult = await runInitialLoad(
     framework,
     projectConfig,
     measurementsConfig.ssrInitialLoadImages.paths.webp,
