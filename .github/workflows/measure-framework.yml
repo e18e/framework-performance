@@ -274,20 +274,21 @@ jobs:
         if: contains(matrix.framework.measurements, 'dependencyCounts')
         working-directory: ./packages/${{ matrix.framework.package }}
         run: |
-          (npx @e18e/cli@0.5.0 analyze --json || true) |
-            node ../stats-generator/src/scripts/format-e18e-stats.ts e18e-stats.json
+          report="$RUNNER_TEMP/e18e-report.json"
+          npx @e18e/cli@0.5.0 analyze --json > "$report" || true
+          node ../stats-generator/src/scripts/format-e18e-stats.ts e18e-stats.json < "$report"
 
       - name: Collect core dependency stats
         if: contains(matrix.framework.measurements, 'dependencyCounts')
         env:
           FRAMEWORK_NAME: ${{ matrix.framework.name }}
-        run: node packages/stats-generator/src/run-benchmarks-scripts/run-core-dependency-scan.ts "$FRAMEWORK_NAME"
+        run: node packages/stats-generator/src/measurements/run-core-dependency.ts "$FRAMEWORK_NAME"
 
       - name: Collect first-party dependency stats
         if: contains(matrix.framework.measurements, 'dependencyCounts')
         env:
           FRAMEWORK_NAME: ${{ matrix.framework.name }}
-        run: node packages/stats-generator/src/run-benchmarks-scripts/run-first-party-dependency-scan.ts "$FRAMEWORK_NAME"
+        run: node packages/stats-generator/src/measurements/run-first-party-dependency.ts "$FRAMEWORK_NAME"
 
       - name: Scan installed dependencies for Node engine constraints
         if: contains(matrix.framework.measurements, 'minimumNodeVersion')

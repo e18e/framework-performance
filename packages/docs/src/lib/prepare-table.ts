@@ -236,9 +236,9 @@ export function formatBaselineStatus(
   featureCount: number | undefined,
 ) {
   if (featureCount === 0) return '—'
-  if (status === 'high') return 'High'
-  if (status === 'low') return 'Low'
-  if (status === false) return 'Limited'
+  if (status === 'high') return 'Widely available'
+  if (status === 'low') return 'Newly available'
+  if (status === false) return 'Limited availability'
   return '—'
 }
 
