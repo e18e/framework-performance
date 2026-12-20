@@ -43,7 +43,7 @@ async function measureInitialLoad(url: string) {
   }
 }
 
-export async function runInitialLoadBenchmark(
+export async function runInitialLoad(
   framework: FrameworkConfig,
   app: TestConfig,
   path: string,
