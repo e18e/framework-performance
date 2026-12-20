@@ -108,7 +108,7 @@ async function main() {
       `SSR_LOAD_KIND=${kind}`,
       NODE_IMAGE,
       'node',
-      'packages/stats-generator/src/run-benchmarks-scripts/run-ssr-load-server.ts',
+      'packages/stats-generator/src/measurements/run-ssr-load-server.ts',
       framework.name,
     ])
 
@@ -134,7 +134,7 @@ async function main() {
       `SSR_LOAD_KIND=${kind}`,
       NODE_IMAGE,
       'node',
-      'packages/stats-generator/src/run-benchmarks-scripts/run-ssr-load-benchmark.ts',
+      'packages/stats-generator/src/measurements/run-ssr-load.ts',
       framework.name,
     ])
     succeeded = true
