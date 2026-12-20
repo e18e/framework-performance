@@ -4,6 +4,8 @@ env:
   RUNNER_LABEL: 'Depot depot-ubuntu-24.04 GitHub Actions runner (2 CPUs, 8 GB RAM, 100 GB disk, 2 GB disk accelerator)'
 
 on:
+  schedule:
+    - cron: '17 0 * * 1,4' # Monday and Thursday at 08:17 in Perth
   workflow_dispatch:
   push:
     branches: [main]
@@ -68,21 +70,13 @@ jobs:
     name: Prepare benchmarks
     runs-on: depot-ubuntu-24.04
     outputs:
-      install: ${{ steps.set-matrix.outputs.install }}
-      build: ${{ steps.set-matrix.outputs.build }}
-      devServer: ${{ steps.set-matrix.outputs.devServer }}
-      ssrThroughput: ${{ steps.set-matrix.outputs.ssrThroughput }}
-      ssrLoad: ${{ steps.set-matrix.outputs.ssrLoad }}
-      ssrLoadRouterLinks: ${{ steps.set-matrix.outputs.ssrLoadRouterLinks }}
-      dependencies: ${{ steps.set-matrix.outputs.dependencies }}
-      csrLighthouse: ${{ steps.set-matrix.outputs.csrLighthouse }}
-      ssrLighthouse: ${{ steps.set-matrix.outputs.ssrLighthouse }}
-      ssrInitialLoad: ${{ steps.set-matrix.outputs.ssrInitialLoad }}
-      ssrInitialLoadImages: ${{ steps.set-matrix.outputs.ssrInitialLoadImages }}
-      ssrInitialLoadFrameworkImages: ${{ steps.set-matrix.outputs.ssrInitialLoadFrameworkImages }}
+      frameworks: ${{ steps.select.outputs.frameworks }}
+      matrices: ${{ steps.select.outputs.matrices }}
     steps:
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 2
 
       - name: Set up benchmark Chrome
         uses: ./.github/actions/setup-chrome
@@ -98,6 +92,12 @@ jobs:
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Select frameworks and build benchmark matrices
+        id: select
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node packages/stats-generator/src/scripts/setup-ci.ts
+
       - name: Validate first-party dependency manifests
         run: pnpm --filter @framework-performance/stats-generator validate:first-party-dependencies
 
@@ -111,40 +111,12 @@ jobs:
           path: prepared-results/*.json
           if-no-files-found: error
 
-      - name: Set matrices from TypeScript config
-        id: set-matrix
-        run: |
-          FRAMEWORKS=$(node packages/stats-generator/src/scripts/print-frameworks.ts)
-          echo "install=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.starter) | select(.measurements | (index("installDuration") != null or index("dependencyCounts") != null)) | {name, displayName, package: .starter.package, buildScript: .starter.buildScript, buildOutputDir: .starter.buildOutputDir, measurements}]')" >> $GITHUB_OUTPUT
-          echo "build=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.starter) | select(.measurements | (index("buildDuration") != null or index("coreJS") != null or index("browserBaseline") != null)) | {name, displayName, package: .starter.package, buildScript: .starter.buildScript, buildOutputDir: .starter.buildOutputDir, measurements}]')" >> $GITHUB_OUTPUT
-          echo "devServer=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.starter) | select(.measurements | index("devServerStartUpDuration") != null) | {name, displayName, package: .starter.package, devServerPort: .starter.devServerPort, measurements}]')" >> $GITHUB_OUTPUT
-          echo "ssrThroughput=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.app) | select(.measurements | index("ssrThroughput") != null) | {name, displayName, package: .app.package, buildScript: .app.buildScript, buildOutputDir: .app.buildOutputDir, measurements}]')" >> $GITHUB_OUTPUT
-          echo "ssrLoad=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.app) | select(.measurements | index("ssrLoad") != null) | {name, displayName, package: .app.package, buildScript: .app.buildScript, buildOutputDir: .app.buildOutputDir, measurements}]')" >> $GITHUB_OUTPUT
-          echo "ssrLoadRouterLinks=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.app) | select(.measurements | index("ssrLoadRouterLinks") != null) | {name, displayName, package: .app.package, buildScript: .app.buildScript, buildOutputDir: .app.buildOutputDir, measurements}]')" >> $GITHUB_OUTPUT
-          echo "dependencies=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.starter) | select(.measurements | (index("dependencyCounts") != null or index("minimumNodeVersion") != null)) | {name, displayName, package: .starter.package, measurements}]')" >> $GITHUB_OUTPUT
-          echo "csrLighthouse=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.app) | select(.measurements | index("csrLighthouse") != null) | {name, displayName, package: .app.package, buildScript: .app.buildScript, buildOutputDir: .app.buildOutputDir, measurements}]')" >> $GITHUB_OUTPUT
-          echo "ssrLighthouse=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.app) | select(.measurements | index("ssrLighthouse") != null) | {name, displayName, package: .app.package, buildScript: .app.buildScript, buildOutputDir: .app.buildOutputDir, measurements}]')" >> $GITHUB_OUTPUT
-          echo "ssrInitialLoad=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.app) | select(.measurements | index("ssrInitialLoad") != null) | {name, displayName, package: .app.package, buildScript: .app.buildScript, buildOutputDir: .app.buildOutputDir, measurements}]')" >> $GITHUB_OUTPUT
-          echo "ssrInitialLoadImages=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.app) | select(.measurements | index("ssrInitialLoadImages") != null) | {name, displayName, package: .app.package, buildScript: .app.buildScript, buildOutputDir: .app.buildOutputDir, measurements}]')" >> $GITHUB_OUTPUT
-          echo "ssrInitialLoadFrameworkImages=$(echo "$FRAMEWORKS" | jq -c '[.[] | select(.app) | select(.measurements | index("ssrInitialLoadFrameworkImages") != null) | {name, displayName, package: .app.package, buildScript: .app.buildScript, buildOutputDir: .app.buildOutputDir, measurements}]')" >> $GITHUB_OUTPUT
-
   measure:
     name: Run
     needs: setup
     uses: ./.github/workflows/measure-framework.yml
     with:
-      install: ${{ needs.setup.outputs.install }}
-      build: ${{ needs.setup.outputs.build }}
-      devServer: ${{ needs.setup.outputs.devServer }}
-      ssrThroughput: ${{ needs.setup.outputs.ssrThroughput }}
-      ssrLoad: ${{ needs.setup.outputs.ssrLoad }}
-      ssrLoadRouterLinks: ${{ needs.setup.outputs.ssrLoadRouterLinks }}
-      dependencies: ${{ needs.setup.outputs.dependencies }}
-      csrLighthouse: ${{ needs.setup.outputs.csrLighthouse }}
-      ssrLighthouse: ${{ needs.setup.outputs.ssrLighthouse }}
-      ssrInitialLoad: ${{ needs.setup.outputs.ssrInitialLoad }}
-      ssrInitialLoadImages: ${{ needs.setup.outputs.ssrInitialLoadImages }}
-      ssrInitialLoadFrameworkImages: ${{ needs.setup.outputs.ssrInitialLoadFrameworkImages }}
+      matrices: ${{ needs.setup.outputs.matrices }}
 
   validate:
     name: Validate results
@@ -179,12 +151,14 @@ jobs:
           path: artifacts
 
       - name: Validate all measurement artifacts and assembled results
+        env:
+          CI_FRAMEWORKS: ${{ needs.setup.outputs.frameworks }}
         run: pnpm --filter @framework-performance/stats-generator validate:ci-stats "$GITHUB_WORKSPACE/artifacts"
 
   generate-stats:
     name: Create stats update PR
     needs: [setup, validate]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: depot-ubuntu-24.04
     permissions:
       contents: write
@@ -210,22 +184,14 @@ jobs:
         with:
           path: artifacts
 
-      - name: List downloaded artifacts
-        run: find artifacts -type f -name "*.json" 2>/dev/null || echo "No artifacts found"
-
       - name: Save CI stats
+        id: save
+        env:
+          CI_FRAMEWORKS: ${{ needs.setup.outputs.frameworks }}
         run: pnpm --filter @framework-performance/stats-generator save:ci-stats "$GITHUB_WORKSPACE/artifacts"
 
-      # A new versions/<version>.json file means a framework version was bumped.
-      - name: Check for new framework versions
-        id: versions
-        run: |
-          if git status --porcelain --untracked-files=all packages/results/data | grep -q '^?? .*/versions/'; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Regenerate social preview images
-        if: steps.versions.outputs.changed == 'true'
+        if: steps.save.outputs.newVersion == 'true'
         run: |
           pnpm build:docs
           pnpm --filter @framework-performance/docs og
@@ -233,36 +199,8 @@ jobs:
       - name: Format
         run: pnpm format
 
-      - name: Create Pull Request
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          if [[ -z $(git status -s) ]]; then
-            echo "No changes to commit"
-            exit 0
-          fi
-
-          git checkout -B automated-stats-update
-          git add packages/
-          git commit -m "Update CI stats and generated stats after starter changes"
-          git push --force-with-lease origin automated-stats-update
-
-          if ! gh pr list --head automated-stats-update --state open | grep -q .; then
-            gh pr create \
-              --title "Update CI stats and generated stats after starter changes" \
-              --body "Automated stats update triggered by changes to starter packages.
-
-          Includes:
-          - Combined framework measurements (packages/results/data/<framework>/latest.json)
-          - Versioned stats history (packages/results/data/<framework>/versions/<version>.json)
-          - Starter and app test results with project attribution
-
-          This PR was automatically created and will auto-merge if all checks pass." \
-              --base main \
-              --head automated-stats-update
-          else
-            echo "PR already exists, updated with new commits"
-          fi
+      - name: Create stats pull request
         env:
+          CI_FRAMEWORKS: ${{ needs.setup.outputs.frameworks }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node packages/stats-generator/src/scripts/create-stats-pr.ts
