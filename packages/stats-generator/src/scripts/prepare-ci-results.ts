@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { BenchmarkCIResultSchema } from '@framework-performance/results/benchmark-schemas'
 import { readBenchmarkResult } from '@framework-performance/results/storage'
-import { frameworksConfig } from '@framework-performance/results/frameworks-config'
+import { ciFrameworks } from './ci-frameworks.ts'
 import { getPublishTimes } from '../utils/release-dates.ts'
 import { getPackageJsonDeps } from '../utils/package-metadata.ts'
 
@@ -10,7 +10,7 @@ const outputDirectory = process.argv[2]
 mkdirSync(outputDirectory, { recursive: true })
 const timingMeasuredAt = new Date().toISOString()
 
-for (const framework of frameworksConfig) {
+for (const framework of ciFrameworks()) {
   const projects: Record<string, unknown> = {}
   let frameworkVersion: string | undefined
   for (const project of ['starter', 'app'] as const) {

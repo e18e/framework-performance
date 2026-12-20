@@ -1,14 +1,14 @@
 import { join } from 'node:path'
 import { packagesDir } from '../utils/paths.ts'
 import { validateFirstPartyDependencyManifest } from '../benchmarks/first-party-dependencies/first-party-dependencies.ts'
-import { frameworksConfig } from '@framework-performance/results/frameworks-config'
+import { ciFrameworks } from './ci-frameworks.ts'
 import { getPackageJsonDeps } from '../utils/package-metadata.ts'
 import { readJsonFile } from '../utils/files.ts'
 
 async function main() {
   const failures: string[] = []
 
-  for (const framework of frameworksConfig) {
+  for (const framework of ciFrameworks()) {
     if (!framework.starter) continue
 
     const packageName = framework.starter.package
