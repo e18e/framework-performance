@@ -314,10 +314,11 @@ roots themselves.
 - Void's browser baseline scan uses
   `.cloudflare/output/v1/workers/default/assets`, which contains only the client
   output.
-- Baseline is baseline-detector's overall target result: `high`, `low`, or
-  `limited`. When the result is not `high`, baseline-detector also reports the
-  feature ID that determined it.
-- Feature is the feature ID that determined a non-high Baseline result.
+- Baseline is the overall [Baseline](https://web.dev/baseline) status of the
+  detected features, set by the least supported one: widely available (in all
+  major browsers for at least 30 months), newly available (in all of them, but
+  for less time), or limited availability (not in all of them yet).
+- Feature is the feature ID behind a result that is not widely available.
 - Year is the Baseline year the project targets: the newest feature it relies
   on, or blank if any detected feature is not yet Baseline.
 - Features is the number of unique web platform feature IDs detected in the
