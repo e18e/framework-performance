@@ -71,8 +71,8 @@ flowchart LR
 - [`frameworks-config.ts`](./packages/results/src/frameworks-config.ts) selects which measurements run for each starter and app.
 - Put benchmark settings in [`measurements-config.ts`](./packages/results/src/measurements-config.ts). For example, `install: { runs: 5 }` runs five install measurements per job for each enabled starter. Entries like `dependencies: null` have no configurable repeat count here.
 
-Edit the TypeScript config. [`print-frameworks.ts`](./packages/stats-generator/src/scripts/print-frameworks.ts)
-prints it as JSON so CI can build its benchmark matrices. Astro imports the same
+Edit the TypeScript config. [`setup-ci.ts`](./packages/stats-generator/src/scripts/setup-ci.ts)
+uses it to select frameworks and build the CI benchmark matrices. Astro imports the same
 registry for framework names and ordering, and for validating Code Comparison slugs.
 
 ```ts
@@ -141,9 +141,15 @@ Leave measured values and diagnostic messages unchanged; they still reflect the
 previous patch until the Benchmarks workflow reruns after the change reaches
 `main` and opens a stats update PR.
 
-Framework version bumps are currently manual. CI runs the measurements on the
-PR and publishes fresh results through a stats update PR after the change
-reaches `main`.
+Framework version bumps are currently manual. On pull requests and pushes to
+`main`, changes to an app or starter run all measurements for the affected
+frameworks. Changes to shared benchmark code, configuration or tooling run
+the full suite. Pushes to `main` publish the measured results in a separate
+stats PR for each run.
+
+The full suite also runs every Monday and Thursday at 00:17 UTC and can be
+started manually from the Benchmarks workflow. Scheduled runs and manual
+runs on `main` open stats PRs for all frameworks.
 
 #### First-party direct dependencies
 

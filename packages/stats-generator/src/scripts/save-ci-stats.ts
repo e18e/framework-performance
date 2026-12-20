@@ -1,5 +1,6 @@
 import {
   readBenchmarkResult,
+  resultPath,
   saveBenchmarkResult,
 } from '@framework-performance/results/storage'
 import {
@@ -10,8 +11,8 @@ import { withSummaryVariance } from '@framework-performance/results/comparison'
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
 import { getSSRLoadPath } from '../benchmarks/ssr-load/config.ts'
 import { join } from 'node:path'
-import { frameworksConfig } from '@framework-performance/results/frameworks-config'
-import { globSync } from 'node:fs'
+import { ciFrameworks } from './ci-frameworks.ts'
+import { appendFileSync, existsSync, globSync } from 'node:fs'
 import { readJsonFile } from '../utils/files.ts'
 import type { FrameworkConfig } from '../types.ts'
 
@@ -25,13 +26,12 @@ export async function processCIStats(
   artifactsDir: string,
   {
     validateOnly = false,
-    frameworks: configuredFrameworks,
+    frameworks = ciFrameworks(),
   }: {
     validateOnly?: boolean
     frameworks?: FrameworkConfig[]
   } = {},
 ) {
-  const frameworks: FrameworkConfig[] = configuredFrameworks ?? frameworksConfig
   const results = new Map<string, BenchmarkResult>()
 
   for (const framework of frameworks) {
@@ -98,7 +98,14 @@ export async function processCIStats(
   }
 
   if (!validateOnly) {
+    const hasNewVersion = [...results.values()].some(
+      ({ framework, frameworkVersion }) =>
+        !existsSync(resultPath(framework, frameworkVersion)),
+    )
     for (const result of results.values()) saveBenchmarkResult(result)
+    if (process.env.GITHUB_OUTPUT) {
+      appendFileSync(process.env.GITHUB_OUTPUT, `newVersion=${hasNewVersion}\n`)
+    }
   }
   console.info(
     validateOnly ? 'All CI stats are valid' : 'Saved benchmark results',

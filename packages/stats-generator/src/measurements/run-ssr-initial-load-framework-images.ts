@@ -1,4 +1,4 @@
-import { runInitialLoadBenchmark } from '../benchmarks/initial-load/run-initial-load-benchmark.ts'
+import { runInitialLoad } from '../benchmarks/initial-load/run-initial-load.ts'
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
 import { benchmarkOutputPath } from '../utils/paths.ts'
 import {
@@ -10,25 +10,28 @@ import { writeJsonFile } from '../utils/files.ts'
 async function main() {
   const { packageName, framework, projectConfig, frameworkVersion } =
     getBenchmarkContext({ project: 'app' })
-  requireMeasurements(framework, ['ssrInitialLoadImages'])
+  requireMeasurements(framework, ['ssrInitialLoadFrameworkImages'])
 
-  const jpegResult = await runInitialLoadBenchmark(
+  const jpegResult = await runInitialLoad(
     framework,
     projectConfig,
-    measurementsConfig.ssrInitialLoadImages.paths.jpeg,
+    measurementsConfig.ssrInitialLoadFrameworkImages.paths.jpeg,
   )
-  const webpResult = await runInitialLoadBenchmark(
+  const webpResult = await runInitialLoad(
     framework,
     projectConfig,
-    measurementsConfig.ssrInitialLoadImages.paths.webp,
+    measurementsConfig.ssrInitialLoadFrameworkImages.paths.webp,
   )
 
   writeJsonFile(
-    benchmarkOutputPath(packageName, 'ssrInitialLoadImages-stats.json'),
+    benchmarkOutputPath(
+      packageName,
+      'ssrInitialLoadFrameworkImages-stats.json',
+    ),
     {
       frameworkVersion,
-      ssrInitialLoadImages: {
-        name: 'ssrInitialLoadImages',
+      ssrInitialLoadFrameworkImages: {
+        name: 'ssrInitialLoadFrameworkImages',
         project: 'app',
         jpegResources: jpegResult,
         webpResources: webpResult,
@@ -37,7 +40,7 @@ async function main() {
   )
 
   console.info(
-    `\n✓ Saved ${packageName} v${frameworkVersion} (SSR Initial Load Images)`,
+    `\n✓ Saved ${packageName} v${frameworkVersion} (SSR Initial Load Framework Images)`,
   )
 }
 
