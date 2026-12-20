@@ -2,14 +2,15 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { packagesDir } from '../../../utils/paths.ts'
 import { importWithoutListening } from './nitro.ts'
-import type { ServerRenderHandler, WebServerRenderHandler } from '../types.ts'
-
-interface NitroApp {
-  fetch: WebServerRenderHandler
-}
+import type { ServerRenderHandler } from '../types.ts'
 
 interface NitroGlobal {
-  __nitro__?: NitroApp | { default: NitroApp }
+  __nitro__?: Record<
+    string,
+    {
+      fetch: (request: Request) => Promise<Response>
+    }
+  >
 }
 
 export async function buildHandler(): Promise<ServerRenderHandler> {
@@ -22,11 +23,10 @@ export async function buildHandler(): Promise<ServerRenderHandler> {
   )
   const entryUrl = pathToFileURL(entryPath).href
   await importWithoutListening<Record<string, never>>(entryUrl)
-  const nitro = (globalThis as typeof globalThis & NitroGlobal).__nitro__
-  // Nitro 3.0.1-alpha.1 exposed the app directly.
-  const nitroApp = nitro && 'default' in nitro ? nitro.default : nitro
+  const nitroApp = (globalThis as typeof globalThis & NitroGlobal).__nitro__
+    ?.default
 
-  if (typeof nitroApp?.fetch !== 'function') {
+  if (!nitroApp) {
     throw new Error('Unable to find TanStack Start Nitro app')
   }
 
