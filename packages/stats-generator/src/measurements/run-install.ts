@@ -1,4 +1,7 @@
-import { runInstallBenchmark } from '../benchmarks/install/run-benchmark.ts'
+import { measurementsConfig } from '@framework-performance/results/measurements-config'
+import { runInstall } from '../benchmarks/install/run-install.ts'
+import { benchmarkOutputPath } from '../utils/paths.ts'
+import { writeJsonFile } from '../utils/files.ts'
 import {
   getBenchmarkContext,
   requireMeasurements,
@@ -9,7 +12,21 @@ async function main() {
     project: 'starter',
   })
   requireMeasurements(framework, ['installDuration', 'dependencyCounts'])
-  await runInstallBenchmark(packageName, framework)
+
+  const { runs } = measurementsConfig.install
+  console.info(
+    `Running install benchmark for ${framework.displayName} (${runs} runs)...`,
+  )
+  const { installDuration, starterNodeModuleSize } = runInstall(
+    packageName,
+    runs,
+  )
+
+  writeJsonFile(benchmarkOutputPath(packageName, 'install-stats.json'), {
+    installDuration,
+    dependencyCounts: { starterNodeModuleSize },
+  })
+  console.info(`✓ Saved ${packageName} (Install)`)
 }
 
 main().catch((error) => {
