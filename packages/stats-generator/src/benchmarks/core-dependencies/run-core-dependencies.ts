@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { FrameworkConfig, PackageJson } from '../../types.ts'
+import type { FrameworkConfig, PackageJson, TestConfig } from '../../types.ts'
 import { packagesDir } from '../../utils/paths.ts'
 import { countTransitiveDependencies } from '../../utils/pnpm-lockfile.ts'
 import { countAstroCompiledDependencies } from './count-astro-compiled-dependencies.ts'
@@ -14,24 +14,12 @@ function countCompiledDependencies(
   packageJson: PackageJson,
 ): number {
   switch (frameworkName) {
-    case 'baseline-html':
-      return 0
     case 'astro':
       return countAstroCompiledDependencies(frameworkDir)
     case 'next':
       return countNextCompiledDependencies(frameworkDir)
     case 'nuxt':
       return countNuxtCompiledDependencies(packageJson)
-    case 'pracht':
-      return 0
-    case 'react-router':
-      return 0
-    case 'solid':
-      return 0
-    case 'sveltekit':
-      return 0
-    case 'tanstack':
-      return 0
     case 'void':
       return countVoidCompiledDependencies(frameworkDir)
     default:
@@ -40,15 +28,11 @@ function countCompiledDependencies(
 }
 
 export function runCoreDependencies(
-  starterPackageName: string,
   { frameworkPackage, name }: FrameworkConfig,
+  starter: TestConfig,
 ) {
-  const frameworkDir = join(
-    packagesDir,
-    starterPackageName,
-    'node_modules',
-    frameworkPackage,
-  )
+  const starterDir = join(packagesDir, starter.package)
+  const frameworkDir = join(starterDir, 'node_modules', frameworkPackage)
   const packageJson = JSON.parse(
     readFileSync(join(frameworkDir, 'package.json'), 'utf-8'),
   ) as PackageJson
@@ -68,10 +52,7 @@ export function runCoreDependencies(
     },
     coreTransitive: {
       value: countTransitiveDependencies(
-        readFileSync(
-          join(packagesDir, starterPackageName, 'pnpm-lock.yaml'),
-          'utf-8',
-        ),
+        readFileSync(join(starterDir, 'pnpm-lock.yaml'), 'utf-8'),
         [frameworkPackage],
       ),
       unit: 'count',

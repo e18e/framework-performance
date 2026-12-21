@@ -229,7 +229,7 @@ jobs:
         if: contains(matrix.framework.measurements, 'dependencyCounts')
         env:
           FRAMEWORK_NAME: ${{ matrix.framework.name }}
-        run: node packages/stats-generator/src/measurements/run-core-dependency.ts "$FRAMEWORK_NAME"
+        run: node packages/stats-generator/src/measurements/run-core-dependencies.ts "$FRAMEWORK_NAME"
 
       - name: Collect first-party dependency stats
         if: contains(matrix.framework.measurements, 'dependencyCounts')

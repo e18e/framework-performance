@@ -6,22 +6,20 @@ import {
 import { writeJsonFile } from '../utils/files.ts'
 import { benchmarkOutputPath } from '../utils/paths.ts'
 
-function main() {
-  const { packageName, framework } = getBenchmarkContext({
+try {
+  const { packageName, framework, projectConfig } = getBenchmarkContext({
     project: 'starter',
   })
   requireMeasurements(framework, ['dependencyCounts'])
-  const dependencyCounts = runCoreDependencies(packageName, framework)
+
+  const dependencyCounts = runCoreDependencies(framework, projectConfig)
 
   writeJsonFile(
     benchmarkOutputPath(packageName, 'core-dependency-stats.json'),
     { dependencyCounts },
   )
-}
-
-try {
-  main()
+  console.info(`\n✓ Saved ${packageName} (Core Dependencies)`)
 } catch (error) {
   console.error('Core dependency scan failed:', error)
-  process.exit(1)
+  process.exitCode = 1
 }
