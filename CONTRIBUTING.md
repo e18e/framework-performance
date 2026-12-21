@@ -69,7 +69,7 @@ flowchart LR
 ### Framework Configuration
 
 - [`frameworks-config.ts`](./packages/results/src/frameworks-config.ts) selects which measurements run for each starter and app.
-- Put benchmark settings in [`measurements-config.ts`](./packages/results/src/measurements-config.ts). For example, `install: { runs: 5 }` runs five install measurements per job for each enabled starter. Entries like `dependencies: null` have no configurable repeat count here.
+- Put benchmark settings in [`measurements-config.ts`](./packages/results/src/measurements-config.ts). For example, `install: { status: 'live', runs: 5 }` runs five install measurements per job for each enabled starter. Entries like `dependencies: { status: 'live' }` have no configurable repeat count.
 
 Edit the TypeScript config. [`setup-ci.ts`](./packages/stats-generator/src/scripts/setup-ci.ts)
 uses it to select frameworks and build the CI benchmark matrices. Astro imports the same
@@ -227,6 +227,32 @@ Open a [New Benchmark issue](https://github.com/e18e/framework-performance/issue
 ### Working on Benchmarks
 
 If you add a dependency to `packages/stats-generator` that affects how benchmarks run or how results are calculated, add its name to `workspace-deps.exclude-patterns` in [`.github/dependabot.yml`](./.github/dependabot.yml). Dependabot will open a separate PR for each update so reviewers can isolate its effect on benchmark results.
+
+#### Benchmark structure and naming
+
+Under `packages/stats-generator/src/`, use kebab-case for files and folders
+and camelCase for exported functions.
+
+- Put the benchmark entry point in `benchmarks/<benchmark>/run-<benchmark>.ts`
+  alongside its helpers and tests. For example, [`run-initial-load.ts`](./packages/stats-generator/src/benchmarks/initial-load/run-initial-load.ts)
+  exports `runInitialLoad`.
+- Put each measurement script in `measurements/run-<measurement>.ts`, such as
+  [`run-ssr-initial-load.ts`](./packages/stats-generator/src/measurements/run-ssr-initial-load.ts).
+
+#### Benchmark responsibilities
+
+Accept project details and settings as arguments, set up the environment,
+run the benchmark and return the result. Clean up resources even on failure.
+
+#### Measurement script responsibilities
+
+Measurement scripts check that the measurement is enabled, select settings from
+[`measurements-config.ts`](./packages/results/src/measurements-config.ts),
+run the benchmark, save the result and report failures.
+
+- Use `getBenchmarkContext({ project: 'app' })` to get the package name, framework, project configuration and framework version. Pass `'starter'` for starter projects.
+- Use `requireMeasurements` to check that the framework has at least one of the listed measurements enabled. For example, `requireMeasurements(framework, ['ssrInitialLoad'])` checks for SSR Initial Load.
+- Use `benchmarkOutputPath(packageName, filename)` to get the output path and `writeJsonFile(path, result)` to save the result as JSON.
 
 ### Adding a New Framework
 
