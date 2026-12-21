@@ -70,6 +70,10 @@ snapshots:
   })
 
   rmSync(tool, { recursive: true })
+  const result = await runStarterDependencies(packageName, report)
+  assert.equal(result.starterDependencyInstallSize.value, 5)
+
+  rmSync(modules, { recursive: true })
   await assert.rejects(runStarterDependencies(packageName, report), {
     code: 'ENOENT',
   })

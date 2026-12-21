@@ -16,7 +16,6 @@ async function getInstallSize(directory: string) {
   const files = await new fdir()
     .withFullPaths()
     .withSymlinks()
-    .withErrors()
     .crawl(await realpath(directory))
     .withPromise()
 
