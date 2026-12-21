@@ -1,16 +1,12 @@
-import { measurementsConfig } from '@framework-performance/results/measurements-config'
 import { execFileSync } from 'node:child_process'
 import { cpSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { copyTrackedProject, installDependencies } from '../../utils/project.ts'
 import { packagesDir } from '../../utils/paths.ts'
-import { benchmarkOutputPath } from '../../utils/paths.ts'
-import { writeJsonFile } from '../../utils/files.ts'
 import { createBuildStats } from './build-statistics.ts'
-import { summarizeSamples } from '../shared/sample-statistics.ts'
 
-import type { FrameworkConfig, TestConfig } from '../../types.ts'
+import type { TestConfig } from '../../types.ts'
 
 function measureBuildTime(cwd: string, buildScript: string): number {
   const start = performance.now()
@@ -44,17 +40,8 @@ function getBuildOutputPath(
   return buildOutputPath
 }
 
-export async function runBuildBenchmark(
-  packageName: string,
-  framework: FrameworkConfig,
-  projectConfig: TestConfig,
-) {
-  const runFrequency = measurementsConfig.build.runs
-
-  console.info(
-    `Running build benchmark for ${framework.displayName} (${packageName})...\n`,
-  )
-
+export function runBuild(projectConfig: TestConfig, runs: number) {
+  const packageName = projectConfig.package
   const packageDir = join(packagesDir, packageName)
   const tempDir = join(
     tmpdir(),
@@ -69,7 +56,7 @@ export async function runBuildBenchmark(
   let previousRunDir = ''
 
   try {
-    for (let i = 1; i <= runFrequency; i++) {
+    for (let i = 1; i <= runs; i++) {
       if (previousRunDir) {
         rmSync(previousRunDir, { recursive: true, force: true })
       }
@@ -78,25 +65,14 @@ export async function runBuildBenchmark(
       const projectDir = join(runDir, 'project')
       copyTrackedProject(packageDir, projectDir)
 
-      console.info(`\nBuild run ${i}/${runFrequency}...`)
-      console.info('Installing dependencies outside the timed region...')
       installDependencies(projectDir, storeDir, cacheDir)
 
-      console.info('Cold build...')
-      const coldBuildTimeMs = measureBuildTime(
-        projectDir,
-        projectConfig.buildScript,
+      coldBuildTimesMs.push(
+        measureBuildTime(projectDir, projectConfig.buildScript),
       )
-      coldBuildTimesMs.push(coldBuildTimeMs)
-      console.info(`  Cold build time: ${coldBuildTimeMs}ms`)
-
-      console.info('\nWarm build...')
-      const warmBuildTimeMs = measureBuildTime(
-        projectDir,
-        projectConfig.buildScript,
+      warmBuildTimesMs.push(
+        measureBuildTime(projectDir, projectConfig.buildScript),
       )
-      warmBuildTimesMs.push(warmBuildTimeMs)
-      console.info(`  Warm build time: ${warmBuildTimeMs}ms`)
 
       finalProjectDir = projectDir
       previousRunDir = runDir
@@ -106,27 +82,6 @@ export async function runBuildBenchmark(
       finalProjectDir,
       projectConfig.buildOutputDir,
     )
-    const coldBuildTime = summarizeSamples(coldBuildTimesMs)
-    console.info(`\nAvg cold build time: ${coldBuildTime.avgMs} ms`)
-    console.info(
-      `\nCold build standard deviation: ${coldBuildTime.standardDeviationMs} ms`,
-    )
-    console.info(`\nMin cold build time: ${coldBuildTime.minMs} ms`)
-    console.info(`\nMax cold build time: ${coldBuildTime.maxMs} ms`)
-
-    const warmBuildTime = summarizeSamples(warmBuildTimesMs)
-    console.info(`\nAvg warm build time: ${warmBuildTime.avgMs} ms`)
-    console.info(
-      `\nWarm build standard deviation: ${warmBuildTime.standardDeviationMs} ms`,
-    )
-    console.info(`\nMin warm build time: ${warmBuildTime.minMs} ms`)
-    console.info(`\nMax warm build time: ${warmBuildTime.maxMs} ms`)
-
-    const stats = createBuildStats(coldBuildTimesMs, warmBuildTimesMs)
-
-    const outputPath = benchmarkOutputPath(packageName, 'build-stats.json')
-    writeJsonFile(outputPath, { buildDuration: stats })
-
     const buildOutputPath = getBuildOutputPath(
       packageDir,
       projectConfig.buildOutputDir,
@@ -134,7 +89,7 @@ export async function runBuildBenchmark(
     rmSync(buildOutputPath, { recursive: true, force: true })
     cpSync(finalBuildOutputPath, buildOutputPath, { recursive: true })
 
-    console.info(`\n✓ Saved build stats to ${outputPath}`)
+    return createBuildStats(coldBuildTimesMs, warmBuildTimesMs)
   } finally {
     rmSync(tempDir, { recursive: true, force: true })
   }
