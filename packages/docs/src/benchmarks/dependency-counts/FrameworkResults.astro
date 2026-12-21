@@ -1,6 +1,5 @@
 ---
 import BenchmarkStack from '../../components/BenchmarkStack.astro'
-import InReview from '../../components/InReview.astro'
 import { Content as Description } from './FrameworkDescription.mdx'
 import CorePackageDependencyCharts from './CorePackageDependencyCharts.astro'
 import TransitiveDependencyChart from './TransitiveDependencyChart.astro'
@@ -9,11 +8,8 @@ import TransitiveDependencyChart from './TransitiveDependencyChart.astro'
 <Description />
 <BenchmarkStack>
   <CorePackageDependencyCharts />
-  <InReview test="transitiveDependencies">
-    <TransitiveDependencyChart
-      source="frameworkDependencies"
-      title="Core Package Transitive Dependencies"
-    />
-    <Fragment slot="fallback" />
-  </InReview>
+  <TransitiveDependencyChart
+    source="frameworkDependencies"
+    title="Core Package Transitive Dependencies"
+  />
 </BenchmarkStack>

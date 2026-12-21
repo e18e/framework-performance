@@ -13,7 +13,6 @@ import {
 import ViewSwitcher from '../../components/ViewSwitcher.astro'
 import ComparisonBarChart from '../../components/ComparisonBarChart.astro'
 import ComparisonLineChart from '../../components/ComparisonLineChart.astro'
-import InReview from '../../components/InReview.astro'
 import TransitiveDependencyChart from './TransitiveDependencyChart.astro'
 
 type DependencyMetric =
@@ -90,13 +89,10 @@ const chart1Table = prepareFirstPartyDependenciesTable(chart1)
     <StackedBarChart slot="chart" {...chart1} />
     <StatsTable slot="table" {...chart1Table} />
   </ViewSwitcher>
-  <InReview test="transitiveDependencies">
-    <TransitiveDependencyChart
-      source="firstPartyDependencies"
-      title="First-Party Transitive Dependencies"
-    />
-    <Fragment slot="fallback" />
-  </InReview>
+  <TransitiveDependencyChart
+    source="firstPartyDependencies"
+    title="First-Party Transitive Dependencies"
+  />
   <ViewSwitcher
     title={bar.title}
     label={`${bar.title} chart type`}
