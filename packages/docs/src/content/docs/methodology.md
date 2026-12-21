@@ -222,7 +222,7 @@ An app may use only some of them. A package also listed as a direct dependency c
 - **Astro** counts package directories in `dist/assets/utils/vendor`.
 - **Next.js** counts packages in `dist/compiled`, including scoped packages, and skips its own `next-*` bundles.
 - **Nuxt** counts packages listed under `inlinedDependencies` in its published `package.json`.
-- **Void** counts unique package names in bundle comments, so it can miss packages without a matching comment.
+- **Void** counts unique package names in the `inlinedDependencies` array in its published `package.json`. Packages listed only in `manifestOnlyDependencies` are excluded.
 
 Frameworks without a counter show zero.
 

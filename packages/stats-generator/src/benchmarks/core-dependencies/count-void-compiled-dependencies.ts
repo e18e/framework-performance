@@ -1,36 +1,18 @@
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import type { PackageJson } from '../../types.ts'
 
-const bundledModulePath = /^\/\/ ((?:\.\.\/)+node_modules\/\S+)\r?$/gm
-const nodeModules = '/node_modules/'
-
-/** Counts package names from the module-path comments in Void's bundles. */
-export function countVoidCompiledDependencies(frameworkDir: string): number {
-  const distDir = join(frameworkDir, 'dist')
-  const packages = new Set<string>()
-  const entries = readdirSync(distDir, { recursive: true, withFileTypes: true })
-
-  for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.endsWith('.mjs')) continue
-
-    const source = readFileSync(join(entry.parentPath, entry.name), 'utf8')
-    for (const [, modulePath] of source.matchAll(bundledModulePath)) {
-      const packagePath = modulePath.slice(
-        modulePath.lastIndexOf(nodeModules) + nodeModules.length,
-      )
-      // Void embeds the Vite+ version from its package manifest.
-      if (packagePath.endsWith('/package.json')) continue
-
-      const [first, second] = packagePath.split('/')
-      packages.add(first.startsWith('@') ? `${first}/${second}` : first)
-    }
-  }
-
-  if (packages.size === 0) {
+/** Void lists bundled code separately from packages used only for metadata. */
+export function countVoidCompiledDependencies({
+  inlinedDependencies,
+}: PackageJson): number {
+  if (
+    !Array.isArray(inlinedDependencies) ||
+    inlinedDependencies.length === 0 ||
+    inlinedDependencies.some((name) => typeof name !== 'string' || !name.trim())
+  ) {
     throw new Error(
-      `Found no bundled dependency paths in ${distDir}. Check whether Void changed its build output.`,
+      'Expected a non-empty inlinedDependencies array of package names in the published Void package.json.',
     )
   }
 
-  return packages.size
+  return new Set(inlinedDependencies).size
 }

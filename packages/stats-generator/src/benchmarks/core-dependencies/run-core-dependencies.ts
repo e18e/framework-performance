@@ -21,7 +21,7 @@ function countCompiledDependencies(
     case 'nuxt':
       return countNuxtCompiledDependencies(packageJson)
     case 'void':
-      return countVoidCompiledDependencies(frameworkDir)
+      return countVoidCompiledDependencies(packageJson)
     default:
       return 0
   }
