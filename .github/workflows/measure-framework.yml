@@ -77,7 +77,7 @@ jobs:
         run: pnpm --filter @framework-performance/stats-generator run:corejs ${{ matrix.framework.name }}
 
       - name: Scan build output for browser baseline requirements
-        if: contains(matrix.framework.measurements, 'browserBaseline') || contains(matrix.framework.measurements, 'cssBaseline')
+        if: contains(matrix.framework.measurements, 'browserBaseline')
         run: pnpm --filter @framework-performance/stats-generator run:browser-baseline ${{ matrix.framework.name }}
 
       - name: Upload build stats
@@ -100,7 +100,7 @@ jobs:
 
       - name: Upload browser baseline stats
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: contains(matrix.framework.measurements, 'browserBaseline') || contains(matrix.framework.measurements, 'cssBaseline')
+        if: contains(matrix.framework.measurements, 'browserBaseline')
         with:
           name: browser-baseline-stats-${{ matrix.framework.name }}
           path: packages/${{ matrix.framework.package }}/browser-baseline-stats.json

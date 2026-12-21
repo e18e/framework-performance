@@ -15,7 +15,6 @@ try {
     'buildDuration',
     'coreJS',
     'browserBaseline',
-    'cssBaseline',
     'polyfills',
   ])
 

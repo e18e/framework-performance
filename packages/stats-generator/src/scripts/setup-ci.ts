@@ -44,7 +44,6 @@ export function benchmarkMatrices(frameworks: FrameworkConfig[]) {
       'buildDuration',
       'coreJS',
       'browserBaseline',
-      'cssBaseline',
       'polyfills',
     ),
     devServer: matrix('starter', 'devServerStartUpDuration'),
