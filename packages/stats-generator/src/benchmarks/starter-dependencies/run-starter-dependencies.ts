@@ -1,5 +1,6 @@
 import { DependencyCountBenchmark } from '@framework-performance/results/benchmark-schemas'
-import { readFileSync } from 'node:fs'
+import { fdir } from 'fdir'
+import { readFile, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getPackageJsonDeps } from '../../utils/package-metadata.ts'
 import { packagesDir } from '../../utils/paths.ts'
@@ -7,20 +8,32 @@ import { countTransitiveDependencies } from '../../utils/pnpm-lockfile.ts'
 
 interface E18eReport {
   stats: {
-    installSize: number
     extraStats: { name: string; value: number | string }[]
   }
 }
 
-export function runStarterDependencies(
+async function getInstallSize(directory: string) {
+  const files = await new fdir()
+    .withFullPaths()
+    .withSymlinks()
+    .withErrors()
+    .crawl(await realpath(directory))
+    .withPromise()
+
+  let size = 0
+  for (const file of files) {
+    size += (await stat(file)).size
+  }
+  return size
+}
+
+export async function runStarterDependencies(
   packageName: string,
   { stats }: E18eReport,
 ) {
   const { dependencies, devDependencies } = getPackageJsonDeps(packageName)
-  const lockfile = readFileSync(
-    join(packagesDir, packageName, 'pnpm-lock.yaml'),
-    'utf8',
-  )
+  const starterDir = join(packagesDir, packageName)
+  const lockfile = await readFile(join(starterDir, 'pnpm-lock.yaml'), 'utf8')
 
   return DependencyCountBenchmark.pick({
     starterDev: true,
@@ -37,6 +50,8 @@ export function runStarterDependencies(
       )?.value,
     },
     starterTransitive: { value: countTransitiveDependencies(lockfile) },
-    starterDependencyInstallSize: { value: stats.installSize },
+    starterDependencyInstallSize: {
+      value: await getInstallSize(join(starterDir, 'node_modules')),
+    },
   })
 }

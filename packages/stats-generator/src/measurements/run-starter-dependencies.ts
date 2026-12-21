@@ -17,7 +17,7 @@ try {
     )
   }
   const report = JSON.parse(readFileSync(0, 'utf8'))
-  const dependencyCounts = runStarterDependencies(packageName, report)
+  const dependencyCounts = await runStarterDependencies(packageName, report)
 
   writeJsonFile(benchmarkOutputPath(packageName, 'e18e-stats.json'), {
     dependencyCounts,
