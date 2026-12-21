@@ -1,4 +1,3 @@
-import { measurementsConfig } from '@framework-performance/results/measurements-config'
 import { rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,12 +11,9 @@ import {
   waitForPortFree,
   type DevServerHandle,
 } from './dev-server.ts'
-import { summarizeSamples } from '../shared/sample-statistics.ts'
 import { createDevServerStats } from './dev-server-statistics.ts'
-import { benchmarkOutputPath } from '../../utils/paths.ts'
-import { writeJsonFile } from '../../utils/files.ts'
 
-import type { FrameworkConfig, TestConfig } from '../../types.ts'
+import type { TestConfig } from '../../types.ts'
 
 const READY_TIMEOUT_MS = 120_000
 const PORT_FREE_TIMEOUT_MS = 10_000
@@ -33,7 +29,6 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 }
 
 async function measureStartTime(
-  packageName: string,
   projectDir: string,
   port: number,
 ): Promise<number> {
@@ -45,7 +40,6 @@ async function measureStartTime(
 
   const outputTail: string[] = []
   const server = spawnDevServer(projectDir, (text) => {
-    process.stdout.write(`[${packageName}] ${text}`)
     outputTail.push(...text.split('\n').filter((line) => line.trim()))
     outputTail.splice(0, Math.max(0, outputTail.length - OUTPUT_TAIL_LINES))
   })
@@ -61,7 +55,7 @@ async function measureStartTime(
   exitedEarly.catch(() => {})
 
   try {
-    const { elapsedMs, address } = await Promise.race([
+    const { elapsedMs } = await Promise.race([
       waitForHttpOk(server.startedAt, {
         port,
         timeoutMs: READY_TIMEOUT_MS,
@@ -69,9 +63,6 @@ async function measureStartTime(
       }),
       exitedEarly,
     ])
-    console.info(
-      `  First 200 from ${address}:${port} after ${Math.round(elapsedMs)}ms`,
-    )
     return Math.round(elapsedMs)
   } catch (error) {
     const seen = advertisedPorts(outputTail.join('\n')).filter(
@@ -92,23 +83,14 @@ async function measureStartTime(
   }
 }
 
-export async function runDevServerBenchmark(
-  packageName: string,
-  framework: FrameworkConfig,
-  projectConfig: TestConfig,
-) {
-  const runFrequency = measurementsConfig.devServer.runs
-
+export async function runDevServer(projectConfig: TestConfig, runs: number) {
+  const packageName = projectConfig.package
   const port = projectConfig.devServerPort
   if (port === undefined) {
     throw new Error(
       `${packageName} has no devServerPort in packages/results/src/frameworks-config.ts`,
     )
   }
-
-  console.info(
-    `Running dev server benchmark for ${framework.displayName} (${packageName})...\n`,
-  )
 
   const packageDir = join(packagesDir, packageName)
   const tempDir = join(
@@ -122,7 +104,7 @@ export async function runDevServerBenchmark(
   let previousRunDir = ''
 
   try {
-    for (let i = 1; i <= runFrequency; i++) {
+    for (let i = 1; i <= runs; i++) {
       if (previousRunDir) {
         rmSync(previousRunDir, { recursive: true, force: true })
       }
@@ -131,29 +113,13 @@ export async function runDevServerBenchmark(
       const projectDir = join(runDir, 'project')
       copyTrackedProject(packageDir, projectDir)
 
-      console.info(`\nDev server run ${i}/${runFrequency}...`)
-      console.info('Installing dependencies outside the timed region...')
       installDependencies(projectDir, storeDir, cacheDir)
-
-      console.info('Starting dev server...')
-      startTimesMs.push(await measureStartTime(packageName, projectDir, port))
+      startTimesMs.push(await measureStartTime(projectDir, port))
 
       previousRunDir = runDir
     }
 
-    const devServerStartTime = summarizeSamples(startTimesMs)
-    console.info(`\nAvg dev server start time: ${devServerStartTime.avgMs} ms`)
-    console.info(
-      `\nDev server start standard deviation: ${devServerStartTime.standardDeviationMs} ms`,
-    )
-    console.info(`\nMin dev server start time: ${devServerStartTime.minMs} ms`)
-    console.info(`\nMax dev server start time: ${devServerStartTime.maxMs} ms`)
-
-    const stats = createDevServerStats(startTimesMs)
-    const outputPath = benchmarkOutputPath(packageName, 'dev-server-stats.json')
-    writeJsonFile(outputPath, { devServerStartUpDuration: stats })
-
-    console.info(`\n✓ Saved dev server stats to ${outputPath}`)
+    return createDevServerStats(startTimesMs)
   } finally {
     rmSync(tempDir, { recursive: true, force: true })
   }
