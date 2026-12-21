@@ -11,7 +11,13 @@ try {
   const { packageName, framework, projectConfig } = getBenchmarkContext({
     project: 'starter',
   })
-  requireMeasurements(framework, ['buildDuration', 'coreJS', 'browserBaseline'])
+  requireMeasurements(framework, [
+    'buildDuration',
+    'coreJS',
+    'browserBaseline',
+    'cssBaseline',
+    'polyfills',
+  ])
 
   console.info(`Running build benchmark for ${framework.displayName}...`)
   const buildDuration = runBuild(projectConfig, measurementsConfig.build.runs)

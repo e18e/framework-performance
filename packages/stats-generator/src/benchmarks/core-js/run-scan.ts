@@ -5,8 +5,6 @@ import { glob } from 'tinyglobby'
 import coreJsCompat from 'core-js-compat/compat.js'
 import getModulesListForTargetVersion from 'core-js-compat/get-modules-list-for-target-version.js'
 import { packagesDir } from '../../utils/paths.ts'
-import { benchmarkOutputPath } from '../../utils/paths.ts'
-import { writeJsonFile } from '../../utils/files.ts'
 
 import type { FrameworkConfig, TestConfig } from '../../types.ts'
 
@@ -116,15 +114,10 @@ export async function runCoreJsScan(
   const unnecessaryModules = [
     ...new Set(vendoredFiles.flatMap((f) => f.unnecessaryModules)),
   ]
-  const stats = CoreJsBenchmark.parse({
+  return CoreJsBenchmark.parse({
     project: 'starter',
     name: 'coreJs',
     totalVendoredSize: { value: totalVendoredBytes, unit: 'bytes' },
     unnecessaryModules,
   })
-
-  const outputPath = benchmarkOutputPath(packageName, 'corejs-stats.json')
-  writeJsonFile(outputPath, { coreJS: stats })
-
-  console.info(`\n✓ Saved core-js stats to ${outputPath}`)
 }

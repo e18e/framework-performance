@@ -2,26 +2,13 @@ import {
   DependencyCountBenchmark,
   InstallBenchmark,
 } from '@framework-performance/results/benchmark-schemas'
-import { measurementsConfig } from '@framework-performance/results/measurements-config'
 import { summarizeMetric } from '../shared/sample-statistics.ts'
-import { execSync } from 'node:child_process'
 import { cpSync, mkdirSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { installDependencies } from '../../utils/project.ts'
 import { packagesDir } from '../../utils/paths.ts'
-import { getDirectorySize, writeJsonFile } from '../../utils/files.ts'
-import { benchmarkOutputPath } from '../../utils/paths.ts'
-
-import type { FrameworkConfig } from '../../types.ts'
-
-function execCommand(command: string, cwd: string): string {
-  return execSync(command, {
-    cwd,
-    encoding: 'utf-8',
-    stdio: ['pipe', 'pipe', 'pipe'],
-  })
-}
+import { getDirectorySize } from '../../utils/files.ts'
 
 function copyFreshProject(sourceDir: string, runDir: string): string {
   const projectDir = join(runDir, 'project')
@@ -45,41 +32,12 @@ function measureInstallTime(
   return Math.round(end - start)
 }
 
-function getFrameworkVersion(cwd: string, frameworkPackage: string): string {
-  try {
-    const output = execCommand(
-      `pnpm list "${frameworkPackage}" --depth=0 --json`,
-      cwd,
-    )
-    const data = JSON.parse(output)
-    return (
-      data[0]?.dependencies?.[frameworkPackage]?.version ||
-      data[0]?.devDependencies?.[frameworkPackage]?.version ||
-      'unknown'
-    )
-  } catch {
-    return 'unknown'
-  }
-}
-
-export async function runInstallBenchmark(
-  packageName: string,
-  framework: FrameworkConfig,
-) {
-  const runFrequency = measurementsConfig.install.runs
-
-  console.info(
-    `Running install benchmark for ${framework.displayName} (${packageName})...`,
-  )
-  console.info(`Run frequency: ${runFrequency}\n`)
-
+export function runInstall(packageName: string, runFrequency: number) {
   const sourceDir = join(packagesDir, packageName)
   const tempDir = join(
     tmpdir(),
     `framework-benchmark-${packageName}-${Date.now()}`,
   )
-
-  console.info(`Using isolated benchmark directory ${tempDir}...`)
 
   try {
     const iterations: {
@@ -98,26 +56,17 @@ export async function runInstallBenchmark(
       const storeDir = join(runDir, 'store')
       const cacheDir = join(runDir, 'cache')
 
-      console.info(`\nInstall run ${i}/${runFrequency}...`)
       const time = measureInstallTime(projectDir, storeDir, cacheDir)
       iterations.push({
         duration: time,
       })
-      console.info(`  Install time: ${time}ms`)
 
       finalProjectDir = projectDir
       previousRunDir = runDir
     }
 
-    const frameworkVersion = getFrameworkVersion(
-      finalProjectDir,
-      framework.frameworkPackage,
-    )
-    console.info(`\nFramework version: ${frameworkVersion}`)
-
     const nodeModulesPath = join(finalProjectDir, 'node_modules')
     const nodeModulesSize = getDirectorySize(nodeModulesPath)
-    console.info(`node_modules size: ${nodeModulesSize} bytes`)
 
     const installDuration = InstallBenchmark.parse({
       name: 'install',
@@ -130,22 +79,15 @@ export async function runInstallBenchmark(
       },
       duration: summarizeMetric(iterations.map((run) => run.duration)),
     })
-    const outputPath = benchmarkOutputPath(packageName, 'install-stats.json')
-    writeJsonFile(outputPath, {
-      frameworkVersion,
+
+    return {
       installDuration,
-      dependencyCounts: {
-        starterNodeModuleSize:
-          DependencyCountBenchmark.shape.starterNodeModuleSize.parse({
-            value: nodeModulesSize,
-            unit: 'bytes',
-          }),
-      },
-    })
-    console.info(`\n✓ Saved install stats to ${outputPath}`)
-    console.info(`  Average: ${installDuration.duration.mean}ms`)
-    console.info(`  Min: ${installDuration.duration.min}ms`)
-    console.info(`  Max: ${installDuration.duration.max}ms`)
+      starterNodeModuleSize:
+        DependencyCountBenchmark.shape.starterNodeModuleSize.parse({
+          value: nodeModulesSize,
+          unit: 'bytes',
+        }),
+    }
   } finally {
     rmSync(tempDir, { recursive: true, force: true })
   }

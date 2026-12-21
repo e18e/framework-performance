@@ -153,18 +153,48 @@ export const CoreJsBenchmark = BaseBenchmark.extend({
   unnecessaryModules: z.array(z.string()),
 })
 
-export const BrowserBaselineBenchmark = BaseBenchmark.extend({
+const BaselineStatus = z.union([
+  z.literal('high'),
+  z.literal('low'),
+  z.literal(false),
+])
+
+const BaselineBenchmark = BaseBenchmark.extend({
   project: z.literal('starter'),
-  name: z.literal('browserBaseline'),
-  baselineStatus: z.union([
-    z.literal('high'),
-    z.literal('low'),
-    z.literal(false),
-    z.null(),
-  ]),
+  baselineStatus: BaselineStatus.nullable(),
   baselineYear: z.number().nullable(),
-  baselineReason: z.string().nullable(),
+  baselineReason: z.array(z.string()).nullable(),
   baselineFeatureCount: createValueWithUnit('count', z.number().nonnegative()),
+  baselineFeatures: z.array(
+    z.object({
+      id: z.string(),
+      status: BaselineStatus,
+      year: z.number().nullable(),
+    }),
+  ),
+})
+
+export const BrowserBaselineBenchmark = BaselineBenchmark.extend({
+  name: z.literal('browserBaseline'),
+})
+
+export const CssBaselineBenchmark = BaselineBenchmark.extend({
+  name: z.literal('cssBaseline'),
+})
+
+export const PolyfillsBenchmark = BaseBenchmark.extend({
+  project: z.literal('starter'),
+  name: z.literal('polyfills'),
+  // Only the browser files which polyfill something
+  files: z.array(
+    z.object({
+      file: z.string(),
+      size: createValueWithUnit('bytes', z.number().int().nonnegative()),
+      // Loaded with `<script nomodule>`, which browsers with modules skip
+      oldBrowsersOnly: z.boolean(),
+      features: z.array(z.string()),
+    }),
+  ),
 })
 
 export const MinimumNodeVersionBenchmark = BaseBenchmark.extend({
@@ -391,6 +421,8 @@ const BenchmarkResults = z.object({
   devServerStartUpDuration: DevServerStartupBenchmark.optional(),
   coreJS: CoreJsBenchmark.optional(),
   browserBaseline: BrowserBaselineBenchmark.optional(),
+  cssBaseline: CssBaselineBenchmark.optional(),
+  polyfills: PolyfillsBenchmark.optional(),
   minimumNodeVersion: MinimumNodeVersionBenchmark.optional(),
   csrLighthouse: CSRLighthouseBenchmark.optional(),
   ssrLighthouse: SSRLighthouseBenchmark.optional(),
