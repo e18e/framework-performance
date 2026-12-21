@@ -4,32 +4,6 @@ import {
   getFirstPartyDependencyStats,
   validateFirstPartyDependencyManifest,
 } from './first-party-dependencies.ts'
-import { e18eStats } from '../../scripts/format-e18e-stats.ts'
-
-test('derives starter dependency metrics from e18e output', () => {
-  const stats = e18eStats.parse({
-    stats: {
-      name: 'fixture',
-      version: '1.0.0',
-      installSize: 1234,
-      dependencyCount: { production: 2, development: 3 },
-      extraStats: [
-        { name: 'otherStat', value: 4 },
-        { name: 'duplicateDependencyCount', value: 5 },
-      ],
-    },
-    messages: [],
-  })
-
-  assert.deepEqual(stats, {
-    dependencyCounts: {
-      starterProd: { value: 2, unit: 'count' },
-      starterDev: { value: 3, unit: 'count' },
-      starterDuplicate: { value: 5, unit: 'count' },
-      starterDependencyInstallSize: { value: 1234, unit: 'bytes' },
-    },
-  })
-})
 
 const lockfile = `
 importers:

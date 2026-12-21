@@ -217,13 +217,15 @@ jobs:
         working-directory: ./packages/${{ matrix.framework.package }}
         run: pnpm install --frozen-lockfile
 
-      - name: Run e18e analysis
+      - name: Collect starter dependency stats
         if: contains(matrix.framework.measurements, 'dependencyCounts')
+        env:
+          FRAMEWORK_NAME: ${{ matrix.framework.name }}
         working-directory: ./packages/${{ matrix.framework.package }}
         run: |
           report="$RUNNER_TEMP/e18e-report.json"
           npx @e18e/cli@0.5.0 analyze --json > "$report" || true
-          node ../stats-generator/src/scripts/format-e18e-stats.ts e18e-stats.json < "$report"
+          node ../stats-generator/src/measurements/run-starter-dependencies.ts "$FRAMEWORK_NAME" < "$report"
 
       - name: Collect core dependency stats
         if: contains(matrix.framework.measurements, 'dependencyCounts')
