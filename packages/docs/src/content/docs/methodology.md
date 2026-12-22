@@ -235,9 +235,9 @@ the roots themselves. This includes optional dependencies for other platforms.
 - **Starter project:** every direct dependency in the starter's committed lockfile.
 
 For core and first-party counts, we run `pnpm install --lockfile-only` in
-separate temporary projects with the starter's pnpm settings. This lets pnpm
-resolve peers without unrelated starter dependencies. Transitive versions may
-change between runs because these two lockfiles are generated fresh.
+separate temporary projects. Each starts with a copy of the starter's
+`pnpm-lock.yaml` and `pnpm-workspace.yaml` so pnpm can reuse locked versions
+while resolving peers for only the selected packages.
 
 ### Node Modules Size
 

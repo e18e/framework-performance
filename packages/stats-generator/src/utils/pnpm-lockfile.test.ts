@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdtempDisposableSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -68,6 +69,10 @@ test('isolated resolution only supplies an optional peer when selected', () => {
   const dependencies = { framework: `file:${join(dir, 'framework')}` }
   const devDependencies = { tool: `file:${join(dir, 'tool')}` }
   writeJsonFile(join(dir, 'package.json'), { dependencies, devDependencies })
+
+  execFileSync('pnpm', ['install', '--lockfile-only', '--no-frozen-lockfile'], {
+    cwd: dir,
+  })
 
   const core = resolveIsolatedLockfile(dir, { dependencies })
   assert.doesNotMatch(core, /\(tool@/)

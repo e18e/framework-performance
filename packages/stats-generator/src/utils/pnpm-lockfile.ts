@@ -15,10 +15,9 @@ export function resolveIsolatedLockfile(
     join(tmpdir(), 'framework-dependencies-'),
   )
   const cwd = directory.path
-  copyFileSync(
-    join(starterDir, 'pnpm-workspace.yaml'),
-    join(cwd, 'pnpm-workspace.yaml'),
-  )
+  for (const file of ['pnpm-workspace.yaml', 'pnpm-lock.yaml']) {
+    copyFileSync(join(starterDir, file), join(cwd, file))
+  }
   writeJsonFile(join(cwd, 'package.json'), {
     packageManager: project.packageManager,
     ...manifest,
