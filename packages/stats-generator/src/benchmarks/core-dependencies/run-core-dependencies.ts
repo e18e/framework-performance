@@ -1,8 +1,11 @@
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FrameworkConfig, PackageJson, TestConfig } from '../../types.ts'
+import { getInstalledFrameworkPackage } from '../../utils/package-metadata.ts'
 import { packagesDir } from '../../utils/paths.ts'
-import { countTransitiveDependencies } from '../../utils/pnpm-lockfile.ts'
+import {
+  getDependencyGraph,
+  resolveIsolatedLockfile,
+} from '../../utils/pnpm-lockfile.ts'
 import { countAstroCompiledDependencies } from './count-astro-compiled-dependencies.ts'
 import { countNextCompiledDependencies } from './count-next-compiled-dependencies.ts'
 import { countNuxtCompiledDependencies } from './count-nuxt-compiled-dependencies.ts'
@@ -33,9 +36,13 @@ export function runCoreDependencies(
 ) {
   const starterDir = join(packagesDir, starter.package)
   const frameworkDir = join(starterDir, 'node_modules', frameworkPackage)
-  const packageJson = JSON.parse(
-    readFileSync(join(frameworkDir, 'package.json'), 'utf-8'),
-  ) as PackageJson
+  const packageJson = getInstalledFrameworkPackage(
+    starter.package,
+    frameworkPackage,
+  )
+  const lockfile = resolveIsolatedLockfile(starterDir, {
+    dependencies: { [frameworkPackage]: packageJson.version },
+  })
 
   return {
     coreCompiled: {
@@ -51,10 +58,7 @@ export function runCoreDependencies(
       unit: 'count',
     },
     coreTransitive: {
-      value: countTransitiveDependencies(
-        readFileSync(join(starterDir, 'pnpm-lock.yaml'), 'utf-8'),
-        [frameworkPackage],
-      ),
+      value: getDependencyGraph(lockfile).transitiveCount,
       unit: 'count',
     },
   }

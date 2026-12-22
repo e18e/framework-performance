@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
+import { mkdtempDisposableSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
-import { countTransitiveDependencies } from './pnpm-lockfile.ts'
+import { writeJsonFile } from './files.ts'
+import { getDependencyGraph, resolveIsolatedLockfile } from './pnpm-lockfile.ts'
 
 const lockfile = `
 importers:
@@ -9,9 +13,6 @@ importers:
       framework:
         specifier: 1.0.0
         version: 1.0.0(peer@2.0.0)
-      unrelated:
-        specifier: 1.0.0
-        version: 1.0.0
     devDependencies:
       tool:
         specifier: 1.0.0
@@ -19,7 +20,6 @@ importers:
 packages:
   framework@1.0.0: {}
   tool@1.0.0: {}
-  unrelated@1.0.0: {}
   peer@2.0.0: {}
   shared@1.0.0: {}
   shared@2.0.0: {}
@@ -37,7 +37,6 @@ snapshots:
     dependencies:
       shared: 2.0.0
       framework: 1.0.0(peer@2.0.0)
-  unrelated@1.0.0: {}
   peer@2.0.0: {}
   shared@1.0.0: {}
   shared@2.0.0: {}
@@ -45,25 +44,39 @@ snapshots:
   orphan@1.0.0: {}
 `
 
-test('counts everything the direct dependencies pull in by default', () => {
-  // peer, both versions of shared and optional. framework is direct even
-  // though tool depends on it too, and orphan isn't reachable.
-  assert.equal(countTransitiveDependencies(lockfile), 4)
+test('counts reachable versions once, excluding direct dependencies and orphans', () => {
+  assert.equal(getDependencyGraph(lockfile).transitiveCount, 4)
 })
 
-test('counts from the given roots, following aliases and optional deps', () => {
-  // peer, shared (also reached through the alias) and optional.
-  assert.equal(countTransitiveDependencies(lockfile, ['framework']), 3)
-})
-
-test('does not count a root reached through another root', () => {
-  // tool pulls in framework, but both are roots here.
-  assert.equal(countTransitiveDependencies(lockfile, ['framework', 'tool']), 4)
-})
-
-test('rejects a root that is not a direct dependency', () => {
-  assert.throws(
-    () => countTransitiveDependencies(lockfile, ['shared']),
-    /shared is not a direct dependency in the lockfile/,
+test('isolated resolution only supplies an optional peer when selected', () => {
+  using fixture = mkdtempDisposableSync(join(tmpdir(), 'starter-fixture-'))
+  const dir = fixture.path
+  writeFileSync(
+    join(dir, 'pnpm-workspace.yaml'),
+    'packages: ["."]\noffline: true\n',
   )
+  writeJsonFile(join(dir, 'framework/package.json'), {
+    name: 'framework',
+    version: '1.0.0',
+    peerDependencies: { tool: '*' },
+    peerDependenciesMeta: { tool: { optional: true } },
+  })
+  writeJsonFile(join(dir, 'tool/package.json'), {
+    name: 'tool',
+    version: '1.0.0',
+  })
+  const dependencies = { framework: `file:${join(dir, 'framework')}` }
+  const devDependencies = { tool: `file:${join(dir, 'tool')}` }
+  writeJsonFile(join(dir, 'package.json'), { dependencies, devDependencies })
+
+  const core = resolveIsolatedLockfile(dir, { dependencies })
+  assert.doesNotMatch(core, /\(tool@/)
+  assert.equal(getDependencyGraph(core).packageKeys.size, 1)
+
+  const firstParty = resolveIsolatedLockfile(dir, {
+    dependencies,
+    devDependencies,
+  })
+  assert.match(firstParty, /\(tool@/)
+  assert.equal(getDependencyGraph(firstParty).transitiveCount, 0)
 })

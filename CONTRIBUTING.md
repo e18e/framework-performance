@@ -156,7 +156,8 @@ runs on `main` open stats PRs for all frameworks.
 Every tracked starter includes `first-party-dependencies.json`: a small package
 manifest containing the direct dependencies that belong to the framework's own
 project or ecosystem. It uses the same `dependencies` and `devDependencies`
-sections as the starter's `package.json`, with the same version ranges. For example:
+sections as the starter's `package.json`, with the same exact versions. Pin
+first-party dependencies in both files. For example:
 
 ```json
 {

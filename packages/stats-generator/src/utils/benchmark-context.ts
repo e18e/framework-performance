@@ -1,34 +1,9 @@
-import { join } from 'node:path'
 import {
   frameworksConfig,
   type FrameworkConfig,
 } from '@framework-performance/results/frameworks-config'
 import type { FrameworkProject } from '@framework-performance/results/benchmark-types'
-import { packagesDir } from './paths.ts'
-import { readJsonFile } from './files.ts'
-
-function getFrameworkVersion(
-  packageName: string,
-  frameworkPackage: string,
-): string {
-  if (frameworkPackage === 'node') {
-    return process.version.replace(/^v/, '')
-  }
-
-  const pkgJsonPath = join(
-    packagesDir,
-    packageName,
-    'node_modules',
-    frameworkPackage,
-    'package.json',
-  )
-  const pkg = readJsonFile<{ version?: unknown }>(pkgJsonPath)
-  if (typeof pkg?.version !== 'string' || !pkg.version)
-    throw new Error(
-      `Missing framework version for ${frameworkPackage} in ${packageName}`,
-    )
-  return pkg.version
-}
+import { getInstalledFrameworkPackage } from './package-metadata.ts'
 
 export function requireMeasurements(
   framework: FrameworkConfig,
@@ -64,10 +39,11 @@ export function getBenchmarkContext({
     framework,
     projectConfig,
     get frameworkVersion() {
-      return getFrameworkVersion(
+      if (framework.frameworkPackage === 'node') return process.versions.node
+      return getInstalledFrameworkPackage(
         projectConfig.package,
         framework.frameworkPackage,
-      )
+      ).version
     },
   }
 }

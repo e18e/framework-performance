@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { getPackageJsonDeps } from '../../utils/package-metadata.ts'
 import { packagesDir } from '../../utils/paths.ts'
-import { countTransitiveDependencies } from '../../utils/pnpm-lockfile.ts'
+import { getDependencyGraph } from '../../utils/pnpm-lockfile.ts'
 
 interface E18eReport {
   stats: {
@@ -36,7 +36,7 @@ export function runStarterDependencies(
         ({ name }) => name === 'duplicateDependencyCount',
       )?.value,
     },
-    starterTransitive: { value: countTransitiveDependencies(lockfile) },
+    starterTransitive: { value: getDependencyGraph(lockfile).transitiveCount },
     starterDependencyInstallSize: { value: stats.installSize },
   })
 }

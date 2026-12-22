@@ -1,9 +1,42 @@
+import { execFileSync } from 'node:child_process'
+import { copyFileSync, mkdtempDisposableSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { parse } from 'yaml'
+import project from '../../../../package.json' with { type: 'json' }
+import type { PackageJson } from '../types.ts'
+import { writeJsonFile } from './files.ts'
+
+export function resolveIsolatedLockfile(
+  starterDir: string,
+  manifest: PackageJson,
+) {
+  using directory = mkdtempDisposableSync(
+    join(tmpdir(), 'framework-dependencies-'),
+  )
+  const cwd = directory.path
+  copyFileSync(
+    join(starterDir, 'pnpm-workspace.yaml'),
+    join(cwd, 'pnpm-workspace.yaml'),
+  )
+  writeJsonFile(join(cwd, 'package.json'), {
+    packageManager: project.packageManager,
+    ...manifest,
+  })
+  execFileSync(
+    'pnpm',
+    ['install', '--lockfile-only', '--no-frozen-lockfile', '--ignore-scripts'],
+    {
+      cwd,
+      stdio: 'inherit',
+    },
+  )
+  return readFileSync(join(cwd, 'pnpm-lock.yaml'), 'utf8')
+}
 
 export type DependencySection = 'dependencies' | 'devDependencies'
 
 interface LockfileDependency {
-  specifier: string
   version: string
 }
 
@@ -12,7 +45,7 @@ interface LockfileSnapshot {
   optionalDependencies?: Record<string, string>
 }
 
-export interface StarterLockfile {
+interface Lockfile {
   importer: Partial<
     Record<DependencySection, Record<string, LockfileDependency>>
   >
@@ -20,32 +53,31 @@ export interface StarterLockfile {
   snapshots: Record<string, LockfileSnapshot>
 }
 
-/** Parses a starter's pnpm lockfile, keeping the root importer and its graph. */
-export function parseStarterLockfile(content: string): StarterLockfile {
+function parseLockfile(content: string): Lockfile {
   const lockfile = parse(content) as {
-    importers?: Record<string, StarterLockfile['importer']>
-    packages?: StarterLockfile['packages']
-    snapshots?: StarterLockfile['snapshots']
+    importers?: Record<string, Lockfile['importer']>
+    packages?: Lockfile['packages']
+    snapshots?: Lockfile['snapshots']
   }
   const importer = lockfile.importers?.['.']
   const { packages, snapshots } = lockfile
   if (!importer || !packages || !snapshots) {
-    throw new Error('Starter pnpm lockfile is missing its dependency graph')
+    throw new Error('pnpm lockfile is missing its dependency graph')
   }
   return { importer, packages, snapshots }
 }
 
 /** Strips the peer context from a snapshot key, e.g. `a@1.0.0(b@2.0.0)`. */
-export function toPackageKey(snapshotKey: string) {
-  return snapshotKey.split('(')[0]!
+function toPackageKey(snapshotKey: string) {
+  return snapshotKey.split('(', 1)[0]
 }
 
 /**
  * Collects every package version reachable from the given snapshot keys,
  * including the roots themselves.
  */
-export function collectReachablePackages(
-  { packages, snapshots }: StarterLockfile,
+function collectReachablePackages(
+  { packages, snapshots }: Lockfile,
   rootSnapshotKeys: string[],
 ) {
   const pending = [...rootSnapshotKeys]
@@ -60,8 +92,7 @@ export function collectReachablePackages(
     }
     visitedSnapshots.add(snapshotKey)
 
-    // Peer contexts create separate snapshots, but the packages section has
-    // one entry per package version, matching the existing full-graph count.
+    // Multiple peer contexts can share a single package version.
     const packageKey = toPackageKey(snapshotKey)
     if (!(packageKey in packages)) {
       throw new Error(`Missing lockfile package: ${packageKey}`)
@@ -88,29 +119,15 @@ export function collectReachablePackages(
   return packageKeys
 }
 
-/**
- * Counts the package versions pulled in by the given direct dependencies of
- * the starter, not counting those dependencies themselves. Without `roots`, it
- * starts from every direct dependency.
- */
-export function countTransitiveDependencies(
-  lockfileContent: string,
-  roots?: string[],
-): number {
-  const lockfile = parseStarterLockfile(lockfileContent)
-  const direct = {
-    ...lockfile.importer.devDependencies,
-    ...lockfile.importer.dependencies,
-  }
-  const rootKeys = (roots ?? Object.keys(direct)).map((name) => {
-    const resolved = direct[name]
-    if (!resolved) {
-      throw new Error(`${name} is not a direct dependency in the lockfile`)
-    }
-    return `${name}@${resolved.version}`
-  })
-  const rootPackageKeys = new Set(rootKeys.map(toPackageKey))
-  return [...collectReachablePackages(lockfile, rootKeys)].filter(
-    (key) => !rootPackageKeys.has(key),
-  ).length
+export function getDependencyGraph(content: string) {
+  const lockfile = parseLockfile(content)
+  const { importer } = lockfile
+  const direct = { ...importer.devDependencies, ...importer.dependencies }
+  const roots = Object.entries(direct).map(
+    ([name, { version }]) => `${name}@${version}`,
+  )
+  const packageKeys = collectReachablePackages(lockfile, roots)
+  const transitiveCount =
+    packageKeys.size - new Set(roots.map(toPackageKey)).size
+  return { packageKeys, transitiveCount }
 }

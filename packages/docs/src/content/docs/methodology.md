@@ -228,13 +228,17 @@ Frameworks without a counter show zero.
 
 #### Transitive Dependencies
 
-Transitive counts come from the starter's `pnpm-lock.yaml`. Each one counts the
-unique package versions reachable from a set of root packages, leaving out the
-roots themselves.
+We count unique package versions reachable from the roots below, excluding
+the roots themselves. This includes optional dependencies for other platforms.
 
-- **Core package:** the framework package.
+- **Core package:** the framework package at the version installed in the starter.
 - **First-party packages:** the packages listed in `first-party-dependencies.json`.
-- **Starter project:** every direct dependency of the starter.
+- **Starter project:** every direct dependency in the starter's committed lockfile.
+
+For core and first-party counts, we run `pnpm install --lockfile-only` in
+separate temporary projects with the starter's pnpm settings. This lets pnpm
+resolve peers without unrelated starter dependencies. Transitive versions may
+change between runs because these two lockfiles are generated fresh.
 
 ### Node Modules Size
 

@@ -1,18 +1,25 @@
-import { runFirstPartyDependencyScan } from '../benchmarks/first-party-dependencies/run-scan.ts'
+import { runFirstPartyDependencies } from '../benchmarks/first-party-dependencies/run-first-party-dependencies.ts'
 import {
   getBenchmarkContext,
   requireMeasurements,
 } from '../utils/benchmark-context.ts'
+import { writeJsonFile } from '../utils/files.ts'
+import { benchmarkOutputPath } from '../utils/paths.ts'
 
-async function main() {
+try {
   const { packageName, framework } = getBenchmarkContext({
     project: 'starter',
   })
   requireMeasurements(framework, ['dependencyCounts'])
-  await runFirstPartyDependencyScan(packageName)
-}
 
-main().catch((error) => {
+  const dependencyCounts = runFirstPartyDependencies(packageName)
+
+  writeJsonFile(
+    benchmarkOutputPath(packageName, 'first-party-dependency-stats.json'),
+    { dependencyCounts },
+  )
+  console.info(`\n✓ Saved ${packageName} (First-Party Dependencies)`)
+} catch (error) {
   console.error('First-party dependency scan failed:', error)
-  process.exit(1)
-})
+  process.exitCode = 1
+}

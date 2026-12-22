@@ -12,9 +12,6 @@ importers:
       framework:
         specifier: 1.0.0
         version: 1.0.0(peer@2.0.0)
-      unrelated:
-        specifier: 1.0.0
-        version: 1.0.0
     devDependencies:
       framework-tool:
         specifier: 1.0.0
@@ -26,7 +23,6 @@ packages:
   shared@1.0.0: {}
   shared@2.0.0: {}
   optional@1.0.0: {}
-  unrelated@1.0.0: {}
 snapshots:
   framework@1.0.0(peer@2.0.0):
     dependencies:
@@ -43,10 +39,9 @@ snapshots:
   shared@1.0.0: {}
   shared@2.0.0: {}
   optional@1.0.0: {}
-  unrelated@1.0.0: {}
 `
 
-test('counts the first-party graph within the starter lockfile', () => {
+test('counts the first-party graph from its isolated lockfile', () => {
   assert.deepEqual(
     getFirstPartyDependencyStats(
       {
@@ -56,23 +51,11 @@ test('counts the first-party graph within the starter lockfile', () => {
       lockfile,
     ),
     {
-      productionDependencyCount: { value: 1, unit: 'count' },
-      developmentDependencyCount: { value: 1, unit: 'count' },
-      duplicateDependencyCount: { value: 1, unit: 'count' },
-      // peer, both versions of shared, and optional; framework-tool is direct.
-      transitiveDependencyCount: { value: 4, unit: 'count' },
+      firstPartyProd: { value: 1, unit: 'count' },
+      firstPartyDev: { value: 1, unit: 'count' },
+      firstPartyDuplicate: { value: 1, unit: 'count' },
+      firstPartyTransitive: { value: 4, unit: 'count' },
     },
-  )
-})
-
-test('rejects a first-party manifest that is out of sync with the lockfile', () => {
-  assert.throws(
-    () =>
-      getFirstPartyDependencyStats(
-        { dependencies: { framework: '2.0.0' } },
-        lockfile,
-      ),
-    /Lockfile is out of sync for dependencies.framework/,
   )
 })
 
@@ -135,4 +118,15 @@ test('reports invalid manifest structure', () => {
       'devDependencies must be an object of package names and versions',
     ],
   )
+})
+
+test('rejects version ranges even when the starter matches', () => {
+  const manifest = {
+    dependencies: { framework: '^1.0.0' },
+    devDependencies: { 'framework-tool': '1.0.0-rc.2' },
+  }
+
+  assert.deepEqual(validateFirstPartyDependencyManifest(manifest, manifest), [
+    'dependencies.framework must use an exact version',
+  ])
 })
