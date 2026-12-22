@@ -98,33 +98,17 @@ export function getFirstPartyDependencyStats(
   manifest: PackageJson,
   lockfileContent: string,
 ) {
-  const { packageKeys, transitiveCount } = getDependencyGraph(lockfileContent)
-
-  const versionsByName = new Map<string, Set<string>>()
-  for (const packageKey of packageKeys) {
-    const separator = packageKey.lastIndexOf('@')
-    const name = packageKey.slice(0, separator)
-    const version = packageKey.slice(separator + 1)
-    const versions = versionsByName.get(name) ?? new Set<string>()
-    versions.add(version)
-    versionsByName.set(name, versions)
-  }
-
   return DependencyCountBenchmark.pick({
     firstPartyDev: true,
     firstPartyProd: true,
-    firstPartyDuplicate: true,
     firstPartyTransitive: true,
   }).parse({
     firstPartyProd: { value: Object.keys(manifest.dependencies ?? {}).length },
     firstPartyDev: {
       value: Object.keys(manifest.devDependencies ?? {}).length,
     },
-    firstPartyDuplicate: {
-      value: [...versionsByName.values()].filter(
-        (versions) => versions.size > 1,
-      ).length,
+    firstPartyTransitive: {
+      value: getDependencyGraph(lockfileContent).transitiveCount,
     },
-    firstPartyTransitive: { value: transitiveCount },
   })
 }

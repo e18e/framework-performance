@@ -221,11 +221,7 @@ jobs:
         if: contains(matrix.framework.measurements, 'dependencyCounts')
         env:
           FRAMEWORK_NAME: ${{ matrix.framework.name }}
-        working-directory: ./packages/${{ matrix.framework.package }}
-        run: |
-          report="$RUNNER_TEMP/e18e-report.json"
-          npx @e18e/cli@0.5.0 analyze --json > "$report" || true
-          node ../stats-generator/src/measurements/run-starter-dependencies.ts "$FRAMEWORK_NAME" < "$report"
+        run: node packages/stats-generator/src/measurements/run-starter-dependencies.ts "$FRAMEWORK_NAME"
 
       - name: Collect core dependency stats
         if: contains(matrix.framework.measurements, 'dependencyCounts')
@@ -247,9 +243,9 @@ jobs:
         if: contains(matrix.framework.measurements, 'dependencyCounts')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: e18e-stats-${{ matrix.framework.name }}
+          name: dependency-stats-${{ matrix.framework.name }}
           path: |
-            packages/${{ matrix.framework.package }}/e18e-stats.json
+            packages/${{ matrix.framework.package }}/starter-dependency-stats.json
             packages/${{ matrix.framework.package }}/core-dependency-stats.json
             packages/${{ matrix.framework.package }}/first-party-dependency-stats.json
           retention-days: 1

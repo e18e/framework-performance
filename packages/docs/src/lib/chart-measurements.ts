@@ -239,44 +239,6 @@ export function prepareDevDependenciesMonthlyComparison(
   )
 }
 
-export function prepareDuplicateDependenciesHistory(
-  records: readonly ChartMeasurement[],
-): VersionLineChartPayload {
-  return history(
-    metricCatalogue['duplicateDependencyCount'],
-    records.map((record) => ({
-      record,
-      value: finiteValue(record.duplicateDependencyCount?.value),
-    })),
-  )
-}
-
-export function prepareDuplicateDependenciesComparison(
-  records: readonly ChartMeasurement[],
-): PreparedComparisonChart {
-  return comparison(
-    metricCatalogue['duplicateDependencyCount'],
-    records.map((record) => ({
-      record,
-      value: finiteValue(record.duplicateDependencyCount?.value),
-    })),
-  )
-}
-
-export function prepareDuplicateDependenciesMonthlyComparison(
-  history: readonly ChartMeasurement[],
-  latest: readonly ChartMeasurement[],
-  now?: Date,
-): LineComparisonChartPayload {
-  return monthlyComparison(
-    metricCatalogue['duplicateDependencyCount'],
-    history,
-    latest,
-    (record) => finiteValue(record.duplicateDependencyCount?.value),
-    now,
-  )
-}
-
 export function prepareLighthouseClientSideRenderedTestsFirstPaintMsHistory(
   records: readonly ChartMeasurement[],
 ): VersionLineChartPayload {

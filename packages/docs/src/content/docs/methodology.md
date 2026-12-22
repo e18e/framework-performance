@@ -210,9 +210,8 @@ pnpm dlx create-void starter-void --toolchain vite --framework react --starter s
   declared by the framework package itself, plus the dependencies it ships as
   compiled, vendored or inlined code.
 - **First-party packages:** Counts the direct dependencies listed in
-  `first-party-dependencies.json` and duplicate versions in their resolved graph.
-- **Starter project:** Counts direct dependencies and duplicate versions in the
-  full resolved graph, and measures install size.
+  `first-party-dependencies.json`.
+- **Starter project:** Counts direct dependencies and measures install size.
 
 #### Compiled / Vendored Dependencies
 
@@ -335,16 +334,6 @@ change between runs because these two lockfiles are generated fresh.
 ### Minimum Node Version
 
 - The oldest Node.js release that satisfies every `engines.node` range declared by the packages installed in the starter's `node_modules`, dev and prod dependencies included, together with the starter's own `package.json`.
-
-### Duplicate Dependencies
-
-- Duplicate dependency details come from e18e dependency analysis messages
-  collected for each starter package.
-- The resolved package counts used here come from the starter package's `pnpm-lock.yaml`
-  `packages` entries, which include direct and transitive resolved package
-  instances.
-- A duplicate dependency means multiple installed versions of the same package
-  were found in the starter's dependency tree.
 
 ## Run Time
 

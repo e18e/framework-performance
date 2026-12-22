@@ -1,73 +1,11 @@
 ---
 import BenchmarkStack from '../../components/BenchmarkStack.astro'
-import { starterHistory, starterStats } from '../../lib/prepare-chart'
-import { monthlyComparison } from '../../lib/monthly-history'
-import type { MetricDefinition } from '../../lib/types'
 import StackedBarChart from '../../components/StackedBarChart.astro'
 import { prepareDependencyStackedChart } from '../../lib/prepare-chart'
 import StatsTable from '../../components/StatsTable.astro'
-import {
-  prepareFirstPartyDuplicateDependenciesTable,
-  prepareFirstPartyDependenciesTable,
-} from '../../lib/prepare-table'
+import { prepareFirstPartyDependenciesTable } from '../../lib/prepare-table'
 import ViewSwitcher from '../../components/ViewSwitcher.astro'
-import ComparisonBarChart from '../../components/ComparisonBarChart.astro'
-import ComparisonLineChart from '../../components/ComparisonLineChart.astro'
 import TransitiveDependencyChart from './TransitiveDependencyChart.astro'
-
-type DependencyMetric =
-  | 'developmentDependencyCount'
-  | 'productionDependencyCount'
-  | 'duplicateDependencyCount'
-
-function getDependencyChartData(metric: DependencyMetric) {
-  return starterStats
-    .flatMap((framework) => {
-      const value = framework.firstPartyDependencies?.[metric]?.value
-      if (value == null || !Number.isFinite(value)) return []
-
-      return [
-        {
-          name: framework.name,
-          value,
-          version: framework.frameworkVersion,
-        },
-      ]
-    })
-    .sort((a, b) => a.value - b.value || a.name.localeCompare(b.name))
-}
-
-function getDependencyCharts(metric: DependencyMetric, title: string) {
-  const definition: MetricDefinition = {
-    id: `firstPartyDependencies.${metric}`,
-    title,
-    valueFormat: 'count',
-    yAxisLabel: 'Dependency count',
-  }
-  return {
-    bar: { ...definition, data: getDependencyChartData(metric) },
-    line: monthlyComparison(
-      definition,
-      starterHistory,
-      starterStats,
-      (record) => {
-        const value = record.firstPartyDependencies?.[metric]?.value
-        return value != null && Number.isFinite(value) ? value : null
-      },
-    ),
-  }
-}
-
-const { bar, line } = getDependencyCharts(
-  'duplicateDependencyCount',
-  'First-Party Duplicate Dependencies',
-)
-const options = [
-  { value: 'bar', label: 'Comparison' },
-  { value: 'line', label: 'Over time' },
-  { value: 'table', label: 'Table' },
-]
-const table = prepareFirstPartyDuplicateDependenciesTable(bar)
 
 const chart1 = {
   title: 'First-Party Dependencies',
@@ -93,14 +31,4 @@ const chart1Table = prepareFirstPartyDependenciesTable(chart1)
     source="firstPartyDependencies"
     title="First-Party Transitive Dependencies"
   />
-  <ViewSwitcher
-    title={bar.title}
-    label={`${bar.title} chart type`}
-    {options}
-    defaultValue="bar"
-  >
-    <ComparisonBarChart slot="bar" {...bar} />
-    <ComparisonLineChart slot="line" {...line} />
-    <StatsTable slot="table" {...table} />
-  </ViewSwitcher>
 </BenchmarkStack>

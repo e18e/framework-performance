@@ -616,42 +616,6 @@ export function prepareCorePackageDependenciesTable(input: StackedTableInput) {
   }
 }
 
-export function prepareFirstPartyDuplicateDependenciesTable(
-  input: ComparisonTableInput,
-) {
-  const columns: TableColumn[] = [
-    frameworkColumn(),
-    { key: 'value', header: input.yAxisLabel },
-    dependencyGraphColumn('first-party'),
-  ]
-  if (input.data.some((row) => row.range))
-    columns.push(
-      { key: 'min', header: 'Minimum' },
-      { key: 'max', header: 'Maximum' },
-    )
-  return {
-    label: `${input.title} data`,
-    columns,
-    data: input.data.map((row) => ({
-      name: row.name,
-      graph: 'View graph',
-      value: formatValue(row.value, input.valueFormat, {
-        sigFigs: 2,
-      }),
-      min: row.range
-        ? formatValue(row.range.min, input.valueFormat, {
-            sigFigs: 2,
-          })
-        : '—',
-      max: row.range
-        ? formatValue(row.range.max, input.valueFormat, {
-            sigFigs: 2,
-          })
-        : '—',
-    })),
-  }
-}
-
 export function prepareFirstPartyDependenciesTable(input: StackedTableInput) {
   const format = (value: number) =>
     formatValue(value, input.valueFormat ?? 'kb', {
@@ -675,40 +639,6 @@ export function prepareFirstPartyDependenciesTable(input: StackedTableInput) {
       total: format(
         input.series.reduce((sum, s) => sum + (row.values[s.key] ?? 0), 0),
       ),
-    })),
-  }
-}
-
-export function prepareDuplicateDependenciesTable(input: ComparisonTableInput) {
-  const columns: TableColumn[] = [
-    frameworkColumn(),
-    { key: 'value', header: input.yAxisLabel },
-    dependencyGraphColumn('starter'),
-  ]
-  if (input.data.some((row) => row.range))
-    columns.push(
-      { key: 'min', header: 'Minimum' },
-      { key: 'max', header: 'Maximum' },
-    )
-  return {
-    label: `${input.title} data`,
-    columns,
-    data: input.data.map((row) => ({
-      name: row.name,
-      graph: 'View graph',
-      value: formatValue(row.value, input.valueFormat, {
-        sigFigs: 2,
-      }),
-      min: row.range
-        ? formatValue(row.range.min, input.valueFormat, {
-            sigFigs: 2,
-          })
-        : '—',
-      max: row.range
-        ? formatValue(row.range.max, input.valueFormat, {
-            sigFigs: 2,
-          })
-        : '—',
     })),
   }
 }

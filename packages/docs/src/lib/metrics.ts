@@ -32,12 +32,6 @@ export const metricCatalogue = {
     valueFormat: 'count',
     yAxisLabel: 'Dependencies',
   },
-  duplicateDependencyCount: {
-    id: 'duplicateDependencyCount',
-    title: 'Starter Project \u00b7 Duplicate Dependencies',
-    valueFormat: 'count',
-    yAxisLabel: 'Duplicates',
-  },
   'clientSideRendered.firstPaint': {
     id: 'clientSideRendered.firstPaint',
     title: 'Client First Paint (Lighthouse)',

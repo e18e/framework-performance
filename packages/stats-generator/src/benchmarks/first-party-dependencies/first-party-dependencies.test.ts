@@ -53,7 +53,6 @@ test('counts the first-party graph from its isolated lockfile', () => {
     {
       firstPartyProd: { value: 1, unit: 'count' },
       firstPartyDev: { value: 1, unit: 'count' },
-      firstPartyDuplicate: { value: 1, unit: 'count' },
       firstPartyTransitive: { value: 4, unit: 'count' },
     },
   )
