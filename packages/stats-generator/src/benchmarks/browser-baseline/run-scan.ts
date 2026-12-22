@@ -12,6 +12,15 @@ import {
 import { findBrowserFiles } from '../shared/browser-build-files.ts'
 
 const SOURCE_FILE_GLOB = '**/*.{js,jsx,mjs,cjs,ts,mts,cts,tsx,vue,svelte,css}'
+// Browsers skip these CSS features without breaking the page.
+const SAFE_CSS_FEATURE_IDS = [
+  'cursor',
+  'resize',
+  'font-family-ui',
+  'clip',
+  'font-metric-overrides',
+  'background-clip-text',
+]
 
 async function stageBrowserBuildFiles(buildOutputPath: string) {
   const browserSourceFiles = await findBrowserFiles(
@@ -50,18 +59,17 @@ export async function runBrowserBaselineScan(
     // These starters bundle optional Temporal serialization support (devalue
     // in Nuxt/SvelteKit, seroval in TanStack Start). Their application code
     // does not serialize Temporal values, so this is not a browser requirement.
-    if (
-      [
-        'starter-nuxt',
-        'starter-sveltekit',
-        'starter-tanstack-start-react',
-        'starter-void',
-      ].includes(packageName)
-    ) {
-      for (const features of featuresByFile.values()) {
-        for (const feature of features) {
-          if (feature.id === 'temporal') features.delete(feature)
-        }
+    const ignoredFeatureIds = [
+      'starter-nuxt',
+      'starter-sveltekit',
+      'starter-tanstack-start-react',
+      'starter-void',
+    ].includes(packageName)
+      ? [...SAFE_CSS_FEATURE_IDS, 'temporal']
+      : SAFE_CSS_FEATURE_IDS
+    for (const features of featuresByFile.values()) {
+      for (const feature of features) {
+        if (ignoredFeatureIds.includes(feature.id)) features.delete(feature)
       }
     }
     const featureIds = [
