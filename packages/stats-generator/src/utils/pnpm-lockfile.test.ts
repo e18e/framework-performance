@@ -51,23 +51,24 @@ test('counts reachable versions once, excluding direct dependencies and orphans'
 
 test('isolated resolution only supplies an optional peer when selected', () => {
   using fixture = mkdtempDisposableSync(join(tmpdir(), 'starter-fixture-'))
+  using packages = mkdtempDisposableSync(join(tmpdir(), 'packages-fixture-'))
   const dir = fixture.path
   writeFileSync(
     join(dir, 'pnpm-workspace.yaml'),
     'packages: ["."]\noffline: true\n',
   )
-  writeJsonFile(join(dir, 'framework/package.json'), {
+  writeJsonFile(join(packages.path, 'framework/package.json'), {
     name: 'framework',
     version: '1.0.0',
     peerDependencies: { tool: '*' },
     peerDependenciesMeta: { tool: { optional: true } },
   })
-  writeJsonFile(join(dir, 'tool/package.json'), {
+  writeJsonFile(join(packages.path, 'tool/package.json'), {
     name: 'tool',
     version: '1.0.0',
   })
-  const dependencies = { framework: `file:${join(dir, 'framework')}` }
-  const devDependencies = { tool: `file:${join(dir, 'tool')}` }
+  const dependencies = { framework: `file:${join(packages.path, 'framework')}` }
+  const devDependencies = { tool: `file:${join(packages.path, 'tool')}` }
   writeJsonFile(join(dir, 'package.json'), { dependencies, devDependencies })
 
   execFileSync('pnpm', ['install', '--lockfile-only', '--no-frozen-lockfile'], {
