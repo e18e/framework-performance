@@ -26,3 +26,18 @@ test('scans the browser js and css files in one result', async (t) => {
     ['display', 'grid', 'selectors', 'structured-clone'],
   )
 })
+
+test('leaves out css features that browsers skip safely', async (t) => {
+  const build = await mkdtemp(join(tmpdir(), 'browser-baseline-test-'))
+  t.after(() => rm(build, { recursive: true, force: true }))
+  await writeFile(
+    join(build, 'app.css'),
+    '.a { cursor: pointer; display: grid }',
+  )
+
+  const result = await runBrowserBaselineScan('starter-test', build)
+  const ids = result.baselineFeatures.map(({ id }) => id)
+
+  assert.ok(ids.includes('grid'))
+  assert.ok(!ids.includes('cursor'))
+})
