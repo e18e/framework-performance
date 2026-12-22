@@ -233,7 +233,7 @@ jobs:
         if: contains(matrix.framework.measurements, 'dependencyCounts')
         env:
           FRAMEWORK_NAME: ${{ matrix.framework.name }}
-        run: node packages/stats-generator/src/measurements/run-first-party-dependency.ts "$FRAMEWORK_NAME"
+        run: node packages/stats-generator/src/measurements/run-first-party-dependencies.ts "$FRAMEWORK_NAME"
 
       - name: Scan installed dependencies for Node engine constraints
         if: contains(matrix.framework.measurements, 'minimumNodeVersion')
