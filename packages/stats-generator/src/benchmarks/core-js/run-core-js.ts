@@ -37,7 +37,7 @@ function extractVersion(source: string): string {
   return match ? match[1] : 'unknown'
 }
 
-export async function runCoreJsScan(
+export async function runCoreJs(
   packageName: string,
   framework: FrameworkConfig,
   projectConfig: TestConfig,

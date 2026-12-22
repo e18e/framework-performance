@@ -1,4 +1,4 @@
-import { runCoreJsScan } from '../benchmarks/core-js/run-scan.ts'
+import { runCoreJs } from '../benchmarks/core-js/run-core-js.ts'
 import { runPolyfills } from '../benchmarks/polyfills/run-polyfills.ts'
 import {
   getBenchmarkContext,
@@ -16,7 +16,7 @@ async function main() {
   const measurements: readonly MeasurementKey[] = framework.measurements
   const stats: Record<string, unknown> = {}
   if (measurements.includes('coreJS')) {
-    stats.coreJS = await runCoreJsScan(packageName, framework, projectConfig)
+    stats.coreJS = await runCoreJs(packageName, framework, projectConfig)
   }
   if (measurements.includes('polyfills')) {
     console.info('')
@@ -30,5 +30,5 @@ async function main() {
 
 main().catch((error) => {
   console.error('Polyfill scan failed:', error)
-  process.exit(1)
+  process.exitCode = 1
 })
