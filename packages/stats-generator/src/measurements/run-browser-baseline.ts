@@ -1,4 +1,4 @@
-import { runBrowserBaselineScan } from '../benchmarks/browser-baseline/run-scan.ts'
+import { runBrowserBaseline } from '../benchmarks/browser-baseline/run-browser-baseline.ts'
 import { browserBuildPath } from '../benchmarks/shared/browser-build-files.ts'
 import {
   getBenchmarkContext,
@@ -12,7 +12,7 @@ async function main() {
     project: 'starter',
   })
   requireMeasurements(framework, ['browserBaseline'])
-  const browserBaseline = await runBrowserBaselineScan(
+  const browserBaseline = await runBrowserBaseline(
     packageName,
     browserBuildPath(packageName, projectConfig),
   )
@@ -27,5 +27,5 @@ async function main() {
 
 main().catch((error) => {
   console.error('Browser baseline scan failed:', error)
-  process.exit(1)
+  process.exitCode = 1
 })

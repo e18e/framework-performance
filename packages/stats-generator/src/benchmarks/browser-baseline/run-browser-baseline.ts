@@ -41,7 +41,7 @@ async function stageBrowserBuildFiles(buildOutputPath: string) {
   }
 }
 
-export async function runBrowserBaselineScan(
+export async function runBrowserBaseline(
   packageName: string,
   buildOutputPath: string,
 ) {
