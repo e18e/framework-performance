@@ -24,12 +24,10 @@ export async function runFirstPartyDependencyScan(packageName: string) {
     dependencyCounts: DependencyCountBenchmark.pick({
       firstPartyDev: true,
       firstPartyProd: true,
-      firstPartyDuplicate: true,
       firstPartyTransitive: true,
     }).parse({
       firstPartyDev: stats.developmentDependencyCount,
       firstPartyProd: stats.productionDependencyCount,
-      firstPartyDuplicate: stats.duplicateDependencyCount,
       firstPartyTransitive: stats.transitiveDependencyCount,
     }),
   })

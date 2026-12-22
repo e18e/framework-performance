@@ -6,12 +6,6 @@ import { getPackageJsonDeps } from '../../utils/package-metadata.ts'
 import { packagesDir } from '../../utils/paths.ts'
 import { countTransitiveDependencies } from '../../utils/pnpm-lockfile.ts'
 
-interface E18eReport {
-  stats: {
-    extraStats: { name: string; value: number | string }[]
-  }
-}
-
 async function getInstallSize(directory: string) {
   const files = await new fdir()
     .withFullPaths()
@@ -26,10 +20,7 @@ async function getInstallSize(directory: string) {
   return size
 }
 
-export async function runStarterDependencies(
-  packageName: string,
-  { stats }: E18eReport,
-) {
+export async function runStarterDependencies(packageName: string) {
   const { dependencies, devDependencies } = getPackageJsonDeps(packageName)
   const starterDir = join(packagesDir, packageName)
   const lockfile = await readFile(join(starterDir, 'pnpm-lock.yaml'), 'utf8')
@@ -37,17 +28,11 @@ export async function runStarterDependencies(
   return DependencyCountBenchmark.pick({
     starterDev: true,
     starterProd: true,
-    starterDuplicate: true,
     starterTransitive: true,
     starterDependencyInstallSize: true,
   }).parse({
     starterDev: { value: Object.keys(devDependencies).length },
     starterProd: { value: Object.keys(dependencies).length },
-    starterDuplicate: {
-      value: stats.extraStats.find(
-        ({ name }) => name === 'duplicateDependencyCount',
-      )?.value,
-    },
     starterTransitive: { value: countTransitiveDependencies(lockfile) },
     starterDependencyInstallSize: {
       value: await getInstallSize(join(starterDir, 'node_modules')),

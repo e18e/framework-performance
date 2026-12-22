@@ -122,7 +122,6 @@ type DependencyCount = z.output<typeof DependencyCountBenchmark>['starterProd']
 type DependencyCounts = {
   productionDependencyCount?: DependencyCount
   developmentDependencyCount?: DependencyCount
-  duplicateDependencyCount?: DependencyCount
   transitiveDependencyCount?: DependencyCount
 }
 
@@ -147,7 +146,6 @@ export interface ChartMeasurement {
   firstPartyDependencies?: DependencyCounts
   productionDependencyCount?: DependencyCount
   developmentDependencyCount?: DependencyCount
-  duplicateDependencyCount?: DependencyCount
   transitiveDependencyCount?: DependencyCount
   clientSideRendered?: {
     firstPaint?: number

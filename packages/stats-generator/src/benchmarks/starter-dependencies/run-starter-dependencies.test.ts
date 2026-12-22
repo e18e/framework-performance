@@ -54,27 +54,20 @@ snapshots:
   writeFileSync(join(tool, 'index.js'), 'abcd')
   symlinkSync(tool, join(modules, 'tool'), 'junction')
 
-  const report = {
-    stats: {
-      extraStats: [{ name: 'duplicateDependencyCount', value: 2 }],
-    },
-  }
-
   const packageName = relative(packagesDir, dir)
-  assert.deepEqual(await runStarterDependencies(packageName, report), {
+  assert.deepEqual(await runStarterDependencies(packageName), {
     starterProd: { value: 1, unit: 'count' },
     starterDev: { value: 1, unit: 'count' },
-    starterDuplicate: { value: 2, unit: 'count' },
     starterTransitive: { value: 1, unit: 'count' },
     starterDependencyInstallSize: { value: 9, unit: 'bytes' },
   })
 
   rmSync(tool, { recursive: true })
-  const result = await runStarterDependencies(packageName, report)
+  const result = await runStarterDependencies(packageName)
   assert.equal(result.starterDependencyInstallSize.value, 5)
 
   rmSync(modules, { recursive: true })
-  await assert.rejects(runStarterDependencies(packageName, report), {
+  await assert.rejects(runStarterDependencies(packageName), {
     code: 'ENOENT',
   })
 })

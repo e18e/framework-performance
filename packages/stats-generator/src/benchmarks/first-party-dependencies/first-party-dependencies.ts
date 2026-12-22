@@ -4,7 +4,6 @@ import { getPackageJsonDeps } from '../../utils/package-metadata.ts'
 import { readJsonFile } from '../../utils/files.ts'
 import type { PackageJson } from '../../types.ts'
 import {
-  collectReachablePackages,
   countTransitiveDependencies,
   parseStarterLockfile,
   type DependencySection,
@@ -97,8 +96,7 @@ export function getFirstPartyDependencyStats(
   manifest: PackageJson,
   lockfileContent: string,
 ) {
-  const lockfile = parseStarterLockfile(lockfileContent)
-  const { importer } = lockfile
+  const { importer } = parseStarterLockfile(lockfileContent)
 
   const roots: string[] = []
   for (const section of DEPENDENCY_SECTIONS) {
@@ -107,20 +105,8 @@ export function getFirstPartyDependencyStats(
       if (!resolved || resolved.specifier !== specifier) {
         throw new Error(`Lockfile is out of sync for ${section}.${name}`)
       }
-      roots.push(`${name}@${resolved.version}`)
+      roots.push(name)
     }
-  }
-
-  const packageKeys = collectReachablePackages(lockfile, roots)
-
-  const versionsByName = new Map<string, Set<string>>()
-  for (const packageKey of packageKeys) {
-    const separator = packageKey.lastIndexOf('@')
-    const name = packageKey.slice(0, separator)
-    const version = packageKey.slice(separator + 1)
-    const versions = versionsByName.get(name) ?? new Set<string>()
-    versions.add(version)
-    versionsByName.set(name, versions)
   }
 
   return {
@@ -132,17 +118,8 @@ export function getFirstPartyDependencyStats(
       value: Object.keys(manifest.devDependencies ?? {}).length,
       unit: 'count',
     },
-    duplicateDependencyCount: {
-      value: [...versionsByName.values()].filter(
-        (versions) => versions.size > 1,
-      ).length,
-      unit: 'count',
-    },
     transitiveDependencyCount: {
-      value: countTransitiveDependencies(lockfileContent, [
-        ...Object.keys(manifest.dependencies ?? {}),
-        ...Object.keys(manifest.devDependencies ?? {}),
-      ]),
+      value: countTransitiveDependencies(lockfileContent, roots),
       unit: 'count',
     },
   }

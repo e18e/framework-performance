@@ -157,14 +157,12 @@ export function prepareStarterResult(result: MetaFrameworkResult) {
     firstPartyDependencies: dependencies && {
       productionDependencyCount: dependencies.firstPartyProd,
       developmentDependencyCount: dependencies.firstPartyDev,
-      duplicateDependencyCount: dependencies.firstPartyDuplicate,
       transitiveDependencyCount: dependencies.firstPartyTransitive,
     },
     install: install && {
       duration: install.duration,
       nodeModulesSize: dependencies?.starterNodeModuleSize,
     },
-    duplicateDependencyCount: dependencies?.starterDuplicate,
     transitiveDependencyCount: dependencies?.starterTransitive,
     dependencyInstallSize: dependencies?.starterDependencyInstallSize,
     minimumNodeVersion: result.minimumNodeVersion?.nodeVersion,
