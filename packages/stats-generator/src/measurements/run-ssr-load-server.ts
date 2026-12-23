@@ -5,7 +5,7 @@ import {
 import {
   DEFAULT_SSR_LOAD_PORT,
   startSSRLoadServer,
-} from '../benchmarks/ssr-load/index.ts'
+} from '../benchmarks/ssr-load/server.ts'
 import { getHost, getPort } from '../app-servers/common.ts'
 import {
   getBenchmarkContext,
@@ -29,14 +29,14 @@ async function main() {
   const stopServer = await startSSRLoadServer(projectConfig, path)
   console.info(`SSR load server is ready on http://${host}:${port}${path}`)
 
-  await new Promise<void>((resolve) => {
-    const shutdown = () => {
-      stopServer()
-      resolve()
-    }
-    process.once('SIGINT', shutdown)
-    process.once('SIGTERM', shutdown)
-  })
+  try {
+    await new Promise<void>((resolve) => {
+      process.once('SIGINT', () => resolve())
+      process.once('SIGTERM', () => resolve())
+    })
+  } finally {
+    await stopServer()
+  }
 }
 
 main().catch((error) => {

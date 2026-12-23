@@ -5,16 +5,25 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { packagesDir } from '../utils/paths.ts'
 
+interface ReadinessOptions {
+  headers?: RequestInit['headers']
+  isReady?: (response: Response) => Promise<boolean>
+}
+
 export async function waitForBenchmarkServer(
   url: string,
   signal: AbortSignal,
+  options: ReadinessOptions = {},
 ): Promise<void> {
   while (true) {
     signal.throwIfAborted()
     try {
-      const response = await fetch(url, { signal })
-      await response.body?.cancel()
-      if (response.status === 200) return
+      const response = await fetch(url, { signal, headers: options.headers })
+      const ready =
+        response.status === 200 &&
+        (!options.isReady || (await options.isReady(response)))
+      if (!response.bodyUsed) await response.body?.cancel()
+      if (ready) return
     } catch {
       signal.throwIfAborted()
     }
@@ -29,6 +38,7 @@ export async function startBenchmarkServer(
     port: number
     readinessPath: string
     timeoutMs?: number
+    readiness?: ReadinessOptions
   },
 ): Promise<() => Promise<void>> {
   const { host, port, readinessPath, timeoutMs = 30_000 } = options
@@ -80,6 +90,7 @@ export async function startBenchmarkServer(
     await waitForBenchmarkServer(
       url,
       AbortSignal.any([lifecycle.signal, AbortSignal.timeout(timeoutMs)]),
+      options.readiness,
     )
   } catch (error) {
     await stop()

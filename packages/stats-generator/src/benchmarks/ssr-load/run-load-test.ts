@@ -1,18 +1,19 @@
 import { SSRLoadStageOptions } from '@framework-performance/results/benchmark-types'
-import { measurementsConfig } from '@framework-performance/results/measurements-config'
 import {
   getLoadPeakStage,
   selectRepresentativeIteration,
 } from '@framework-performance/results/selection'
-import {
-  SSRLoadBenchmark,
-  SSRLoadRouterLinksBenchmark,
-} from '@framework-performance/results/benchmark-schemas'
+import { SSRLoadBenchmark } from '@framework-performance/results/benchmark-schemas'
 import { summarizeMetric } from '../shared/sample-statistics.ts'
-import { getSSRLoadKind, type SSRLoadKind } from './config.ts'
 import { setTimeout as delay } from 'node:timers/promises'
 import autocannon from 'autocannon'
-import type { SSRLoadStageStats, SSRLoadSweep } from './types.ts'
+import type { SSRLoadConfig, SSRLoadStageStats, SSRLoadSweep } from './types.ts'
+
+const SSRLoadStats = SSRLoadBenchmark.omit({
+  name: true,
+  project: true,
+  runner: true,
+})
 
 function round(value: number): number {
   return Math.round(value * 1000) / 1000
@@ -66,12 +67,20 @@ export function measureLoadStage(stage: RawLoadStage): SSRLoadStageStats {
   }
 }
 
+function validateStageCount(connections: readonly number[]): void {
+  if (connections.length !== SSRLoadStageOptions.length) {
+    throw new Error(
+      `Expected ${SSRLoadStageOptions.length} load stages, got ${connections.length}`,
+    )
+  }
+}
+
 export async function runLoadTest(
   url: string,
+  config: SSRLoadConfig,
   measureStage: typeof runStage = runStage,
   pause: (ms: number) => Promise<void> = delay,
 ) {
-  const kind = getSSRLoadKind()
   const {
     runs,
     stageConnections,
@@ -79,7 +88,8 @@ export async function runLoadTest(
     warmupDurationMs,
     warmupAttempts,
     recoveryMs,
-  } = measurementsConfig[kind]
+  } = config
+  validateStageCount(stageConnections)
   const samples: SSRLoadSweep[] = []
   for (let run = 1; run <= runs; run++) {
     if (run > 1) {
@@ -124,13 +134,14 @@ export async function runLoadTest(
     getLoadPeakStage(stages)
     samples.push(stages)
   }
-  return summarizeBenchmarkSweeps(samples, kind)
+  return summarizeBenchmarkSweeps(samples, stageConnections)
 }
 
 export function summarizeBenchmarkSweeps(
   samples: readonly SSRLoadSweep[],
-  kind: SSRLoadKind = 'ssrLoad',
+  connections: readonly number[],
 ) {
+  validateStageCount(connections)
   const representativeIterationIndex = selectRepresentativeIteration(samples)
   const fields = [
     'requests',
@@ -144,7 +155,6 @@ export function summarizeBenchmarkSweeps(
     'maxLatency',
     'bytesPerSecond',
   ] as const
-  const connections = measurementsConfig[kind].stageConnections
   if (
     samples.some(
       (sweep) =>
@@ -154,8 +164,6 @@ export function summarizeBenchmarkSweeps(
   )
     throw new Error('Expected matching worker stages in every sweep')
   const benchmark = {
-    runner: process.env.RUNNER_OVERRIDE,
-    project: 'app',
     iterations: {
       runs: samples.length,
       iterations: samples.map((sweep) =>
@@ -198,10 +206,5 @@ export function summarizeBenchmarkSweeps(
       ]),
     ),
   }
-  return kind === 'ssrLoad'
-    ? SSRLoadBenchmark.parse({ ...benchmark, name: 'ssrLoad' })
-    : SSRLoadRouterLinksBenchmark.parse({
-        ...benchmark,
-        name: 'ssrLoadRouterLinks',
-      })
+  return SSRLoadStats.parse(benchmark)
 }

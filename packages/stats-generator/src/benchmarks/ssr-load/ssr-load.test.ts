@@ -19,6 +19,9 @@ import type { SSRLoadStageStats } from './types.ts'
 import { testData } from '../../../../testdata/src/ssr.ts'
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
 
+const config = measurementsConfig.ssrLoad
+const { stageConnections } = config
+
 function loadStage(
   overrides: Partial<Parameters<typeof measureLoadStage>[0]> = {},
 ): SSRLoadStageStats {
@@ -40,7 +43,7 @@ function loadStage(
 }
 
 function loadSweep(stages: SSRLoadStageStats[] = []) {
-  return measurementsConfig.ssrLoad.stageConnections.map(
+  return stageConnections.map(
     (connections, index) =>
       stages[index] ??
       loadStage({ connections, requests: 0, requestsPerSecond: 0 }),
@@ -117,15 +120,47 @@ test('routes and result keys separate the two load tests', () => {
 })
 
 test('each load measurement requires its own series name', () => {
-  const result = summarizeBenchmarkSweeps([loadSweep()])
+  const stats = summarizeBenchmarkSweeps([loadSweep()], stageConnections)
+  const result = { ...stats, project: 'app', name: 'ssrLoad' }
   assert.ok(SSRLoadBenchmark.safeParse(result).success)
   assert.equal(SSRLoadRouterLinksBenchmark.safeParse(result).success, false)
+  assert.ok(
+    SSRLoadRouterLinksBenchmark.safeParse({
+      ...result,
+      name: 'ssrLoadRouterLinks',
+    }).success,
+  )
 })
 
 test('fresh load artifacts require the configured stages in order', () => {
   const sweep = loadSweep()
-  assert.throws(() => summarizeBenchmarkSweeps([sweep.slice(0, -1)]))
-  assert.throws(() => summarizeBenchmarkSweeps([sweep.toReversed()]))
+  assert.throws(() =>
+    summarizeBenchmarkSweeps([sweep.slice(0, -1)], stageConnections),
+  )
+  assert.throws(() =>
+    summarizeBenchmarkSweeps([sweep.toReversed()], stageConnections),
+  )
+})
+
+test('load tests reject a stage count that does not match the result schema', async () => {
+  for (const connections of [
+    stageConnections.slice(0, -1),
+    [...stageConnections, 500],
+  ]) {
+    const sweep = connections.map((connections) => loadStage({ connections }))
+    assert.throws(
+      () => summarizeBenchmarkSweeps([sweep], connections),
+      /Expected 7 load stages/,
+    )
+    await assert.rejects(
+      runLoadTest(
+        'http://example.test/server-side-rendered',
+        { ...config, stageConnections: connections },
+        async () => assert.fail('Invalid configuration must not run a stage'),
+      ),
+      /Expected 7 load stages/,
+    )
+  }
 })
 
 test('HTTP table verification rejects missing rows, wrong columns, text, and destinations', async () => {
@@ -258,7 +293,7 @@ test('repeated load sweeps select the median peak sweep without mixing metrics',
       loadStage({ requestsPerSecond, p99Latency: requestsPerSecond / 2 }),
     ]),
   )
-  const result = summarizeBenchmarkSweeps(samples)
+  const result = summarizeBenchmarkSweeps(samples, stageConnections)
   assert.equal(result.stage1.requests.unit, 'requests')
   assert.equal(result.stage1.errors.unit, 'errors')
   assert.equal(result.stage1.requestsPerSecond.unit, 'requests')
@@ -278,9 +313,11 @@ test('repeated load sweeps select the median peak sweep without mixing metrics',
   )
   assert.equal(result.iterations.runs, 3)
   assert.equal(samples[0]![0]!.requestsPerSecond.value, 300)
-  assert.throws(() => summarizeBenchmarkSweeps([]))
-  assert.throws(() => summarizeBenchmarkSweeps(samples.slice(0, 2)))
-  SSRLoadBenchmark.parse(result)
+  assert.throws(() => summarizeBenchmarkSweeps([], stageConnections))
+  assert.throws(() =>
+    summarizeBenchmarkSweeps(samples.slice(0, 2), stageConnections),
+  )
+  SSRLoadBenchmark.parse({ ...result, name: 'ssrLoad', project: 'app' })
 })
 
 test('load runner warms up before each full sweep and excludes warm-up requests', async () => {
@@ -288,6 +325,7 @@ test('load runner warms up before each full sweep and excludes warm-up requests'
   const pauses: number[] = []
   const result = await runLoadTest(
     'http://example.test/server-side-rendered',
+    config,
     async (_, connections) => {
       calls.push(connections)
       return loadStage({
@@ -315,7 +353,7 @@ test('load runner warms up before each full sweep and excludes warm-up requests'
         ) === 3500,
     ),
   )
-  SSRLoadBenchmark.parse(result)
+  SSRLoadBenchmark.parse({ ...result, name: 'ssrLoad', project: 'app' })
 })
 
 test('warm-up recovers after an overloaded sweep without retaining retry measurements', async () => {
@@ -323,6 +361,7 @@ test('warm-up recovers after an overloaded sweep without retaining retry measure
   let calls = 0
   const result = await runLoadTest(
     'http://example.test/server-side-rendered',
+    config,
     async (_, connections) => {
       events.push(`stage:${connections}`)
       calls++
@@ -364,6 +403,7 @@ test('persistently unhealthy warm-up stops after three attempts with diagnostics
     await assert.rejects(
       runLoadTest(
         'http://example.test/server-side-rendered',
+        config,
         async (_, connections) => {
           assert.equal(connections, 1)
           calls++
@@ -390,8 +430,11 @@ test('persistently unhealthy warm-up stops after three attempts with diagnostics
 
 test('load results require complete iterations and aligned stages', () => {
   const sweep = loadSweep([loadStage()])
-  const result = summarizeBenchmarkSweeps([sweep])
-  SSRLoadBenchmark.parse(result)
+  const result = SSRLoadBenchmark.parse({
+    ...summarizeBenchmarkSweeps([sweep], stageConnections),
+    name: 'ssrLoad',
+    project: 'app',
+  })
   for (const invalid of [
     sweep,
     { ...result, iterations: undefined },
@@ -404,11 +447,10 @@ test('load results require complete iterations and aligned stages', () => {
   }
   assert.throws(
     () =>
-      summarizeBenchmarkSweeps([
-        sweep,
-        sweep,
-        loadSweep([loadStage({ connections: 2 })]),
-      ]),
+      summarizeBenchmarkSweeps(
+        [sweep, sweep, loadSweep([loadStage({ connections: 2 })])],
+        stageConnections,
+      ),
     /matching worker/,
   )
 })
@@ -432,7 +474,7 @@ test('summaries compare each latency statistic at matching connections across sw
       }),
     ]),
   )
-  const result = summarizeBenchmarkSweeps(sweeps)
+  const result = summarizeBenchmarkSweeps(sweeps, stageConnections)
   assert.equal(result.stage1.connections, 1)
   assert.equal(result.stage2!.connections, 5)
   assert.equal(result.stage1.requestsPerSecond.mean, 200)

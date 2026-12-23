@@ -2,7 +2,7 @@ import {
   frameworksConfig,
   type FrameworkConfig,
 } from '@framework-performance/results/frameworks-config'
-import { startSSRLoadServer } from './index.ts'
+import { startSSRLoadServer } from './server.ts'
 import { getSSRLoadPath } from './config.ts'
 import { verifySSRLoadTable } from './verify-table.ts'
 
@@ -37,8 +37,6 @@ for (const framework of frameworks) {
       )
     }
   } finally {
-    stop()
-    // Allow the existing server wrapper to shut down its child before the next app.
-    await new Promise((resolve) => setTimeout(resolve, 500))
+    await stop()
   }
 }
