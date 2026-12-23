@@ -1,9 +1,6 @@
-import { MinimumNodeVersionBenchmark } from '@framework-performance/results/benchmark-schemas'
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { packagesDir } from '../../utils/paths.ts'
-import { benchmarkOutputPath } from '../../utils/paths.ts'
-import { writeJsonFile } from '../../utils/files.ts'
 import { resolveMinimumNodeVersion } from './node-engines.ts'
 import type { NodeEngineEntry } from './node-engines.ts'
 
@@ -100,7 +97,7 @@ function collectNestedPackageDirs(nodeModulesDir: string): string[] {
   return dirs
 }
 
-export async function runNodeEnginesScan(
+export function runNodeEngines(
   packageName: string,
   framework: FrameworkConfig,
 ) {
@@ -174,15 +171,5 @@ export async function runNodeEnginesScan(
     }
   }
 
-  const outputPath = benchmarkOutputPath(packageName, 'node-engines-stats.json')
-  writeJsonFile(outputPath, {
-    minimumNodeVersion: MinimumNodeVersionBenchmark.parse({
-      name: 'minimumNodeVersion',
-      project: 'starter',
-      nodeVersion: stats.minimumNodeVersion,
-      imposedBy: stats.imposedBy,
-    }),
-  })
-
-  console.info(`\n✓ Saved Node engines stats to ${outputPath}`)
+  return stats
 }
