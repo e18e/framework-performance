@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import test from 'node:test'
 import { IncomingMessage, ServerResponse } from './mock-http.ts'
-import { consumeWebResponse } from './run-benchmark.ts'
+import { consumeWebResponse } from './run-ssr-request-throughput.ts'
 
 test('timed Web responses drain every chunk without collecting the body', async () => {
   const chunks = [new Uint8Array([1, 2]), new Uint8Array([3, 4, 5])]

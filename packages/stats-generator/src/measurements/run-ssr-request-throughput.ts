@@ -1,5 +1,5 @@
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
-import { runSSRRequestThroughputBenchmark } from '../benchmarks/ssr-request-throughput/index.ts'
+import { runSSRRequestThroughput } from '../benchmarks/ssr-request-throughput/run-ssr-request-throughput.ts'
 import { benchmarkOutputPath } from '../utils/paths.ts'
 import {
   getBenchmarkContext,
@@ -12,24 +12,25 @@ async function main() {
     getBenchmarkContext({ project: 'app' })
   requireMeasurements(framework, ['ssrThroughput'])
 
-  const runs = measurementsConfig.ssrThroughput.runs
+  const config = measurementsConfig.ssrThroughput
 
   console.info(
-    `Running SSR request throughput benchmark for ${packageName} (${runs} runs)...\n`,
+    `Running SSR request throughput benchmark for ${packageName} (${config.runs} runs)...\n`,
   )
 
-  const result = await runSSRRequestThroughputBenchmark(
+  const ssrThroughput = await runSSRRequestThroughput(
     framework,
     projectConfig,
+    config,
   )
 
   writeJsonFile(benchmarkOutputPath(packageName, 'ssrThroughput-stats.json'), {
     frameworkVersion,
-    ssrThroughput: result.benchmark,
+    ssrThroughput,
   })
 
   console.info(
-    `\n✓ Saved ${result.displayName} v${frameworkVersion} (${result.package})`,
+    `\n✓ Saved ${packageName} v${frameworkVersion} (SSR Request Throughput)`,
   )
 }
 
