@@ -1,4 +1,5 @@
-import { runServerSideRenderedBenchmark } from '../benchmarks/server-side-rendered/index.ts'
+import { measurementsConfig } from '@framework-performance/results/measurements-config'
+import { runSSRLighthouse } from '../benchmarks/ssr-lighthouse/run-ssr-lighthouse.ts'
 import { benchmarkOutputPath } from '../utils/paths.ts'
 import {
   getBenchmarkContext,
@@ -11,11 +12,15 @@ async function main() {
     getBenchmarkContext({ project: 'app' })
   requireMeasurements(framework, ['ssrLighthouse'])
 
-  const result = await runServerSideRenderedBenchmark(framework, projectConfig)
+  const ssrLighthouse = await runSSRLighthouse(
+    framework,
+    projectConfig,
+    measurementsConfig.ssrLighthouse,
+  )
 
   writeJsonFile(benchmarkOutputPath(packageName, 'ssrLighthouse-stats.json'), {
     frameworkVersion,
-    ssrLighthouse: result.serverSideRendered,
+    ssrLighthouse,
   })
 
   console.info(`\n✓ Saved ${packageName} v${frameworkVersion} (SSR Lighthouse)`)
