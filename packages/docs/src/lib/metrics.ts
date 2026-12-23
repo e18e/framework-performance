@@ -32,6 +32,24 @@ export const metricCatalogue = {
     valueFormat: 'count',
     yAxisLabel: 'Dependencies',
   },
+  'frameworkDependencies.transitiveDependencyCount': {
+    id: 'frameworkDependencies.transitiveDependencyCount',
+    title: 'Core Package Transitive Dependencies',
+    valueFormat: 'count',
+    yAxisLabel: 'Dependency count',
+  },
+  'firstPartyDependencies.transitiveDependencyCount': {
+    id: 'firstPartyDependencies.transitiveDependencyCount',
+    title: 'First-Party Transitive Dependencies',
+    valueFormat: 'count',
+    yAxisLabel: 'Dependency count',
+  },
+  'starter.transitiveDependencyCount': {
+    id: 'starter.transitiveDependencyCount',
+    title: 'Starter Transitive Dependencies',
+    valueFormat: 'count',
+    yAxisLabel: 'Dependency count',
+  },
   'clientSideRendered.firstPaint': {
     id: 'clientSideRendered.firstPaint',
     title: 'Client First Paint (Lighthouse)',

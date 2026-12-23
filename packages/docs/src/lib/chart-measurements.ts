@@ -19,6 +19,9 @@ import type {
 
 type Measurement = { record: ChartMeasurement; value: number | null }
 
+export type DependencySource =
+  'frameworkDependencies' | 'firstPartyDependencies'
+
 function finiteValue(value: number | undefined, divisor = 1): number | null {
   return value != null && Number.isFinite(value)
     ? Math.max(0, value / divisor)
@@ -235,6 +238,55 @@ export function prepareDevDependenciesMonthlyComparison(
     history,
     latest,
     (record) => finiteValue(record.developmentDependencyCount?.value),
+    now,
+  )
+}
+
+function transitiveDependencyCount(
+  record: ChartMeasurement,
+  source?: DependencySource,
+) {
+  const counts = source ? record[source] : record
+  return finiteValue(counts?.transitiveDependencyCount?.value)
+}
+
+export function prepareTransitiveDependenciesHistory(
+  records: readonly ChartMeasurement[],
+  source?: DependencySource,
+): VersionLineChartPayload {
+  return history(
+    metricCatalogue[`${source ?? 'starter'}.transitiveDependencyCount`],
+    records.map((record) => ({
+      record,
+      value: transitiveDependencyCount(record, source),
+    })),
+  )
+}
+
+export function prepareTransitiveDependenciesComparison(
+  records: readonly ChartMeasurement[],
+  source?: DependencySource,
+): PreparedComparisonChart {
+  return comparison(
+    metricCatalogue[`${source ?? 'starter'}.transitiveDependencyCount`],
+    records.map((record) => ({
+      record,
+      value: transitiveDependencyCount(record, source),
+    })),
+  )
+}
+
+export function prepareTransitiveDependenciesMonthlyComparison(
+  history: readonly ChartMeasurement[],
+  latest: readonly ChartMeasurement[],
+  source?: DependencySource,
+  now?: Date,
+): LineComparisonChartPayload {
+  return monthlyComparison(
+    metricCatalogue[`${source ?? 'starter'}.transitiveDependencyCount`],
+    history,
+    latest,
+    (record) => transitiveDependencyCount(record, source),
     now,
   )
 }

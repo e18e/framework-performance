@@ -7,6 +7,7 @@ import { prepareInitialLoadResources } from './initial-load'
 import { getCollection } from 'astro:content'
 import { frameworksConfig } from '@framework-performance/results/frameworks-config'
 export * from './chart-measurements'
+import type { DependencySource } from './chart-measurements'
 import { BenchmarkResultSchema } from '@framework-performance/results/benchmark-schemas'
 import { prepareRuntimeResult, prepareStarterResult } from './result-content'
 import type { ChartMeasurement, StackedAreaChartPayload } from './types'
@@ -184,9 +185,6 @@ export const baselineYearChartData = starterStats
     ]
   })
   .sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity))
-
-export type DependencySource =
-  'frameworkDependencies' | 'firstPartyDependencies'
 
 const dependencySegments = [
   { key: 'prod', label: 'Production' },

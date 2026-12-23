@@ -3,8 +3,10 @@ import type { ChartMeasurement } from '../../lib/types'
 import {
   coreDependencySeries,
   prepareDependencyHistoryChart,
+  prepareTransitiveDependenciesHistory,
 } from '../../lib/prepare-chart'
 import StackedAreaChart from '../../components/StackedAreaChart.astro'
+import VersionLineChart from '../../components/VersionLineChart.astro'
 
 interface Props {
   versions: ChartMeasurement[]
@@ -21,11 +23,18 @@ const { versions } = Astro.props
     coreDependencySeries,
   )}
 />
+<VersionLineChart
+  {...prepareTransitiveDependenciesHistory(versions, 'frameworkDependencies')}
+/>
 <StackedAreaChart
   title="First-Party Dependencies"
   {...prepareDependencyHistoryChart(versions, 'firstPartyDependencies')}
+/>
+<VersionLineChart
+  {...prepareTransitiveDependenciesHistory(versions, 'firstPartyDependencies')}
 />
 <StackedAreaChart
   title="Starter Dependencies"
   {...prepareDependencyHistoryChart(versions)}
 />
+<VersionLineChart {...prepareTransitiveDependenciesHistory(versions)} />

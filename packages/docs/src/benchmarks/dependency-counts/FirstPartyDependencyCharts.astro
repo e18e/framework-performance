@@ -27,8 +27,5 @@ const chart1Table = prepareFirstPartyDependenciesTable(chart1)
     <StackedBarChart slot="chart" {...chart1} />
     <StatsTable slot="table" {...chart1Table} />
   </ViewSwitcher>
-  <TransitiveDependencyChart
-    source="firstPartyDependencies"
-    title="First-Party Transitive Dependencies"
-  />
+  <TransitiveDependencyChart source="firstPartyDependencies" />
 </BenchmarkStack>
