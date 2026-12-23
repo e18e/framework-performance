@@ -392,7 +392,7 @@ jobs:
         uses: ./.github/actions/setup-chrome
 
       - name: Run client-side rendered benchmark
-        run: pnpm --filter @framework-performance/stats-generator run:client-side-rendered ${{ matrix.framework.name }}
+        run: pnpm --filter @framework-performance/stats-generator run:csr-lighthouse ${{ matrix.framework.name }}
 
       - name: Upload client-side rendered stats
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

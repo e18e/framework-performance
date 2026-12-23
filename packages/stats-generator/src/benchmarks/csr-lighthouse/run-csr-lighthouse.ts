@@ -1,8 +1,10 @@
 import { findChromium } from '../../utils/find-chromium.ts'
-import { measurementsConfig } from '@framework-performance/results/measurements-config'
 import { assembleClientRendering } from './client-rendering.ts'
 import puppeteer from 'puppeteer-core'
 import { startFlow } from 'lighthouse'
+import type { FrameworkConfig, TestConfig } from '../../types.ts'
+import { startBenchmarkServer } from '../../app-servers/benchmark-server.ts'
+import { getHost } from '../../app-servers/common.ts'
 import { warmUpServer } from '../../app-servers/server-warmup.ts'
 import {
   getInteractionTimingFromLighthouse,
@@ -10,18 +12,16 @@ import {
   prepareInteractionTraceForLighthouse,
 } from '../shared/interaction-timing.ts'
 import { getInteractionWorkFromTrace } from '../shared/interaction-work.ts'
-import type {
-  ClientSideRenderedBenchmarkResult,
-  ClientSideRenderedRunResult,
-} from './types.ts'
+import type { CSRLighthouseRunResult } from './types.ts'
 
-const CLIENT_SIDE_RENDERED_PATH = measurementsConfig.csrLighthouse.path
+const CSR_LIGHTHOUSE_HOST = getHost()
+const CSR_LIGHTHOUSE_PORT = 3001
 
 async function runOnce(
   url: string,
   chromiumPath: string,
   fullDocumentNavigation: boolean,
-): Promise<ClientSideRenderedRunResult> {
+): Promise<CSRLighthouseRunResult> {
   const browser = await puppeteer.launch({
     executablePath: chromiumPath,
     headless: true,
@@ -47,7 +47,7 @@ async function runOnce(
     })
 
     // FP + FCP: navigate to the client-rendered route and wait for the table.
-    await flow.navigate(`${url}${CLIENT_SIDE_RENDERED_PATH}`)
+    await flow.navigate(url)
     await page.waitForSelector('table tbody tr', { timeout: 15_000 })
 
     // Use navigation mode when the interaction triggers a full document load.
@@ -109,21 +109,19 @@ async function runOnce(
   }
 }
 
-export async function runBenchmark(
+async function measureCSRLighthouse(
   url: string,
-  packageName: string,
-  displayName: string,
+  runs: number,
   fullDocumentNavigation: boolean,
-): Promise<ClientSideRenderedBenchmarkResult> {
-  const { runs } = measurementsConfig.csrLighthouse
+) {
   const chromiumPath = findChromium()
-  const results: ClientSideRenderedRunResult[] = []
+  const results: CSRLighthouseRunResult[] = []
 
   console.info('  Warming the server list page before measurements...')
-  await warmUpServer(`${url}${CLIENT_SIDE_RENDERED_PATH}`)
+  await warmUpServer(url)
 
   for (let i = 0; i < runs; i++) {
-    console.log(`  Run ${i + 1}/${runs}...`)
+    console.info(`  Run ${i + 1}/${runs}...`)
     results.push(await runOnce(url, chromiumPath, fullDocumentNavigation))
   }
 
@@ -169,10 +167,39 @@ export async function runBenchmark(
     interactionTests: interactions[index],
     interactionWork: interactionWork[index],
   }))
-  return {
-    name: packageName,
-    displayName,
-    package: packageName,
-    clientSideRendered: assembleClientRendering(samples),
+  return assembleClientRendering(samples)
+}
+
+export async function runCSRLighthouse(
+  framework: FrameworkConfig,
+  app: TestConfig,
+  config: { runs: number; path: string },
+) {
+  if (!app.serveScript) {
+    throw new Error(`Serve script is not configured for ${app.package}`)
+  }
+
+  console.info(`Starting server for ${framework.displayName}...`)
+  const killServer = await startBenchmarkServer(
+    { package: app.package, serveScript: app.serveScript },
+    {
+      host: CSR_LIGHTHOUSE_HOST,
+      port: CSR_LIGHTHOUSE_PORT,
+      readinessPath: config.path,
+    },
+  )
+
+  try {
+    console.info(
+      `Running CSR Lighthouse benchmark for ${framework.displayName}...`,
+    )
+    const url = `http://${CSR_LIGHTHOUSE_HOST}:${CSR_LIGHTHOUSE_PORT}${config.path}`
+    return await measureCSRLighthouse(
+      url,
+      config.runs,
+      app.fullDocumentNavigation ?? false,
+    )
+  } finally {
+    await killServer()
   }
 }
