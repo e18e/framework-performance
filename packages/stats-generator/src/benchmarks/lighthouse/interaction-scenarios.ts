@@ -8,12 +8,6 @@ export interface InteractionScenario {
   waitForCompletion(page: Page): Promise<void>
 }
 
-export interface LighthouseConfig {
-  runs: number
-  path: string
-  scenario: InteractionScenario
-}
-
 export const interactionScenarios = {
   'first-row-detail-navigation'(rendering: 'csr' | 'ssr'): InteractionScenario {
     return {
