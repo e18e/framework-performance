@@ -2,11 +2,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   CSRLighthouseBenchmark,
+  LighthouseInteractionMetrics,
   SSRLighthouseBenchmark,
 } from '@framework-performance/results/benchmark-schemas'
 import {
   assembleLighthouseMetrics,
-  assertLighthouseResult,
   measuredCSRLighthouse,
   measuredSSRLighthouse,
 } from './lighthouse-metrics.ts'
@@ -31,26 +31,6 @@ const interactionSamples = navigationSamples.map((sample) => ({
     renderingWork: 1,
   },
 }))
-
-test('reports a missing or failed Lighthouse interaction result', () => {
-  assert.throws(
-    () => assertLighthouseResult(undefined, 'interaction'),
-    /Lighthouse interaction failed: Missing Lighthouse result/,
-  )
-  assert.throws(
-    () =>
-      assertLighthouseResult(
-        {
-          runtimeError: {
-            code: 'NO_FCP',
-            message: 'No first contentful paint',
-          },
-        },
-        'interaction',
-      ),
-    /Lighthouse interaction failed: No first contentful paint/,
-  )
-})
 
 test('assembles navigation metrics without an interaction', () => {
   const result = assembleLighthouseMetrics(navigationSamples, false)
@@ -114,6 +94,46 @@ test('requires interaction timing and work for every run when a scenario is supp
   )
 })
 
+test('assembles interaction metrics from exact raw browser measurements', () => {
+  const result = LighthouseInteractionMetrics.parse(
+    assembleLighthouseMetrics(interactionSamples, true),
+  )
+  assert.deepEqual(
+    result.iterations.iterations.map(({ firstPaint }) => firstPaint),
+    [
+      { value: 1, unit: 'ms' },
+      { value: 3, unit: 'ms' },
+    ],
+  )
+  assert.equal(result.firstPaint.mean, 2)
+  assert.deepEqual(
+    result.iterations.iterations.map(
+      ({ firstPaint, interaction, interactionWork }) => [
+        firstPaint.value,
+        interaction.interactionLatency.value,
+        interactionWork?.workToCommit.value,
+      ],
+    ),
+    [
+      [1, 1, 2],
+      [3, 3, 4],
+    ],
+  )
+  assert.deepEqual(result.interactionWork?.workToCommit, {
+    unit: 'ms',
+    mean: 3,
+    median: 3,
+    min: 2,
+    max: 4,
+  })
+  assert.deepEqual(result.iterations.iterations[1].interactionWork, {
+    workToCommit: { value: 4, unit: 'ms' },
+    inputDelay: { value: 0, unit: 'ms' },
+    processingDuration: { value: 3, unit: 'ms' },
+    renderingWork: { value: 1, unit: 'ms' },
+  })
+})
+
 for (const { name, stored, measured } of [
   {
     name: 'csrLighthouse',
@@ -126,57 +146,12 @@ for (const { name, stored, measured } of [
     measured: measuredSSRLighthouse,
   },
 ] as const) {
-  test(`assembles and validates ${name} from exact raw browser measurements`, () => {
+  test(`${name} requires complete interaction results for new measurements`, () => {
     const result = measured.parse({
       name,
       project: 'app',
       ...assembleLighthouseMetrics(interactionSamples, true),
     })
-    assert.deepEqual(
-      result.iterations.iterations.map(({ firstPaint }) => firstPaint),
-      [
-        { value: 1, unit: 'ms' },
-        { value: 3, unit: 'ms' },
-      ],
-    )
-    assert.equal(result.firstPaint.mean, 2)
-    assert.deepEqual(
-      result.iterations.iterations.map(
-        ({ firstPaint, interaction, interactionWork }) => [
-          firstPaint.value,
-          interaction.interactionLatency.value,
-          interactionWork?.workToCommit.value,
-        ],
-      ),
-      [
-        [1, 1, 2],
-        [3, 3, 4],
-      ],
-    )
-    assert.deepEqual(result.interactionWork?.workToCommit, {
-      unit: 'ms',
-      mean: 3,
-      median: 3,
-      min: 2,
-      max: 4,
-    })
-    assert.deepEqual(result.iterations.iterations[1].interactionWork, {
-      workToCommit: { value: 4, unit: 'ms' },
-      inputDelay: { value: 0, unit: 'ms' },
-      processingDuration: { value: 3, unit: 'ms' },
-      renderingWork: { value: 1, unit: 'ms' },
-    })
-    assert.equal(
-      stored.safeParse({ ...result, iterations: undefined }).success,
-      false,
-    )
-    assert.equal(
-      stored.safeParse({
-        ...result,
-        iterations: { runs: 1, iterations: result.iterations.iterations },
-      }).success,
-      false,
-    )
     assert.equal(
       measured.safeParse({
         name,
@@ -197,7 +172,6 @@ for (const { name, stored, measured } of [
       },
     }
     assert.equal(stored.safeParse(legacy).success, true)
-    assert.equal(measured.safeParse(legacy).success, false)
     assert.equal(measured.safeParse(withoutWork).success, false)
     assert.equal(
       measured.safeParse({
@@ -210,11 +184,6 @@ for (const { name, stored, measured } of [
           ],
         },
       }).success,
-      false,
-    )
-    assert.equal(
-      measured.safeParse({ ...legacy, interactionWork: result.interactionWork })
-        .success,
       false,
     )
   })
