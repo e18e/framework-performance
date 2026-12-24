@@ -4,7 +4,10 @@ import { startFlow } from 'lighthouse'
 import type { FrameworkConfig, TestConfig } from '../../types.ts'
 import { startBenchmarkServer } from '../../app-servers/benchmark-server.ts'
 import { getHost } from '../../app-servers/common.ts'
-import { warmUpServer } from '../../app-servers/server-warmup.ts'
+import type {
+  InteractionScenario,
+  LighthouseConfig,
+} from '../shared/interaction-scenarios.ts'
 import {
   getInteractionTimingFromLighthouse,
   getNavigationInteractionTimingFromLighthouse,
@@ -21,6 +24,7 @@ async function runOnce(
   url: string,
   chromiumPath: string,
   fullDocumentNavigation: boolean,
+  scenario: InteractionScenario,
 ): Promise<SSRLighthouseRunResult> {
   const browser = await puppeteer.launch({
     executablePath: chromiumPath,
@@ -46,21 +50,21 @@ async function runOnce(
       },
     })
 
-    // FP + FCP: navigate to the server-rendered route and wait for the table.
+    // FP + FCP: navigate to the route and wait for the interaction to be ready.
     await flow.navigate(url)
-    await page.waitForSelector('table tbody tr', { timeout: 15_000 })
+    await scenario.waitForReady(page)
 
     // Use navigation mode when the interaction triggers a full document load.
     // https://github.com/GoogleChrome/lighthouse/blob/main/docs/user-flows.md#triggering-a-navigation-via-user-interactions
     if (fullDocumentNavigation) {
       await flow.startNavigation()
-      await page.click('table tbody tr:first-child a')
+      await scenario.interact(page)
       await flow.endNavigation()
-      await page.waitForSelector('#detail-id', { timeout: 15_000 })
+      await scenario.waitForCompletion(page)
     } else {
       await flow.startTimespan()
-      await page.click('table tbody tr:first-child a')
-      await page.waitForSelector('#detail-id', { timeout: 15_000 })
+      await scenario.interact(page)
+      await scenario.waitForCompletion(page)
       // Double rAF ensures the paint entry is recorded before the timespan ends.
       await page.evaluate((): Promise<void> => {
         const { requestAnimationFrame: nextFrame } = globalThis as unknown as {
@@ -113,20 +117,19 @@ async function runOnce(
 
 async function measureSSRLighthouse(
   url: string,
-  runs: number,
+  { runs, scenario }: LighthouseConfig,
   fullDocumentNavigation: boolean,
 ) {
   const chromiumPath = findChromium()
   const results: SSRLighthouseRunResult[] = []
 
-  console.info(
-    '  Warming the server list and detail pages before measurements...',
-  )
-  await warmUpServer(url, true)
+  await scenario.warmUp(url)
 
   for (let i = 0; i < runs; i++) {
     console.info(`  Run ${i + 1}/${runs}...`)
-    results.push(await runOnce(url, chromiumPath, fullDocumentNavigation))
+    results.push(
+      await runOnce(url, chromiumPath, fullDocumentNavigation, scenario),
+    )
   }
 
   const fp = results
@@ -177,7 +180,7 @@ async function measureSSRLighthouse(
 export async function runSSRLighthouse(
   framework: FrameworkConfig,
   app: TestConfig,
-  config: { runs: number; path: string },
+  config: LighthouseConfig,
 ) {
   if (!app.serveScript) {
     throw new Error(`Serve script is not configured for ${app.package}`)
@@ -200,7 +203,7 @@ export async function runSSRLighthouse(
     const url = `http://${SSR_LIGHTHOUSE_HOST}:${SSR_LIGHTHOUSE_PORT}${config.path}`
     return await measureSSRLighthouse(
       url,
-      config.runs,
+      config,
       app.fullDocumentNavigation ?? false,
     )
   } finally {
