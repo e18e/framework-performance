@@ -1,0 +1,49 @@
+---
+import type { getStarterVersionStats } from '../../lib/prepare-chart'
+import { formatPolyfillCells } from '../../lib/polyfills'
+import StatsTable, { type TableColumn } from '../../components/StatsTable.astro'
+import { Content as Description } from './Description.mdx'
+import PolyfillList from './PolyfillList.astro'
+import { Content as WidelyAvailable } from './WidelyAvailable.mdx'
+
+interface Props {
+  versions: ReturnType<typeof getStarterVersionStats>
+}
+
+const { versions } = Astro.props
+const latest = versions.at(-1)
+const hasPolyfills = versions.some(({ polyfills }) => polyfills?.files.length)
+
+const columns = [
+  { key: 'version', header: 'Version', nameCell: true, alignment: 'left' },
+  { key: 'everyBrowser', header: 'Every browser' },
+  { key: 'widelyAvailable', header: 'Widely available' },
+  { key: 'oldBrowsersOnly', header: 'Old browsers' },
+] satisfies TableColumn[]
+
+const data = versions.map(({ frameworkVersion, polyfills }) => ({
+  version: frameworkVersion,
+  ...formatPolyfillCells(polyfills?.files),
+}))
+---
+
+<Description />
+
+{hasPolyfills ? (
+  <>
+    <StatsTable
+      label="Polyfills by framework version"
+      columns={columns}
+      data={data}
+    />
+    <WidelyAvailable />
+  </>
+) : (
+  <p>We found no polyfills in any version we track.</p>
+)}
+{latest && (
+  <PolyfillList
+    name={`${latest.name} ${latest.frameworkVersion}`}
+    files={latest.polyfills?.files ?? []}
+  />
+)}

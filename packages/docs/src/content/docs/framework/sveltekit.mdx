@@ -10,7 +10,7 @@ import DependencyCountsDetails from '../../../benchmarks/dependency-counts/Detai
 import NodeModulesSizeDetails from '../../../benchmarks/node-modules-size/Details.astro'
 import BuildInstallDetails from '../../../benchmarks/build-and-install-times/Details.astro'
 import DevServerStartupDetails from '../../../benchmarks/dev-server-startup/Details.astro'
-import CoreJsDetails from '../../../benchmarks/core-js-polyfills/Details.astro'
+import PolyfillsDetails from '../../../benchmarks/polyfills/Details.astro'
 import BrowserBaselineDetails from '../../../benchmarks/browser-baseline/Details.astro'
 import LighthouseClientSideRenderedDetails from '../../../benchmarks/lighthouse-client-side-rendered-tests/Details.astro'
 import LighthouseServerSideRenderedDetails from '../../../benchmarks/lighthouse-server-side-rendered-tests/Details.astro'
@@ -47,9 +47,9 @@ export const sveltekitRuntimeVersions = getRuntimeVersionStats('app-sveltekit')
 
 <DevServerStartupDetails versions={sveltekitStarterVersions} />
 
-### Core-JS Polyfills
+### Polyfills
 
-<CoreJsDetails versions={sveltekitStarterVersions} />
+<PolyfillsDetails versions={sveltekitStarterVersions} />
 
 ### Browser Baseline
 

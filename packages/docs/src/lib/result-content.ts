@@ -173,8 +173,7 @@ export function prepareStarterResult(result: MetaFrameworkResult) {
       developmentDependencyCount: dependencies.coreDev,
       transitiveDependencyCount: dependencies.coreTransitive,
     },
-    vendoredCoreJsSize: result.coreJS?.totalVendoredSize,
-    vendoredCoreJsUnnecessaryModules: result.coreJS?.unnecessaryModules,
+    polyfills: result.polyfills,
     browserBaseline: result.browserBaseline,
     coldBuild:
       build &&

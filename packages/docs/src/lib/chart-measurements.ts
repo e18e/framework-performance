@@ -573,18 +573,6 @@ export function prepareWarmBuildTimeMonthlyComparison(
   )
 }
 
-export function prepareCoreJsSizeHistory(
-  records: readonly ChartMeasurement[],
-): VersionLineChartPayload {
-  return history(
-    metricCatalogue['vendoredCoreJsSize'],
-    records.map((record) => ({
-      record,
-      value: finiteValue(record.vendoredCoreJsSize?.value, 1024),
-    })),
-  )
-}
-
 export function prepareLighthouseServerSideRenderedTestsFirstPaintMsHistory(
   records: readonly ChartMeasurement[],
 ): VersionLineChartPayload {

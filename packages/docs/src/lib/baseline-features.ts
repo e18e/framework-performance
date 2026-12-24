@@ -1,5 +1,6 @@
 import type { BrowserBaselineBenchmark } from '@framework-performance/results/benchmark-schemas'
 import type { z } from 'astro/zod'
+import { formatFirstName } from './utils.ts'
 
 type Baseline = Pick<
   z.output<typeof BrowserBaselineBenchmark>,
@@ -11,8 +12,6 @@ export function formatBaselineFeatures(baseline: Baseline | undefined) {
   const ids = (baseline?.baselineFeatures ?? [])
     .filter(({ year }) => year === baseline?.baselineYear)
     .map(({ id }) => id)
-  if (ids.length === 0) return '—'
 
-  const [first, ...rest] = ids
-  return rest.length > 0 ? `${first} +${rest.length} more` : first
+  return formatFirstName(ids) || '—'
 }

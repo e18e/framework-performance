@@ -30,3 +30,9 @@ export function formatTimeMs(ms: number): string {
   if (!Number.isFinite(ms) || ms < 0) return '—'
   return `${(ms / 1000).toFixed(2)}s`
 }
+
+/** Shows the first name and counts the rest, e.g. "a +3 more". */
+export function formatFirstName(names: string[]): string {
+  const [first = '', ...rest] = names
+  return rest.length > 0 ? `${first} +${rest.length} more` : first
+}

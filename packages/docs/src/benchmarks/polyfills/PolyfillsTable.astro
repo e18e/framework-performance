@@ -1,5 +1,5 @@
 ---
-import { coreJsTableData } from '../../lib/prepare-table'
+import { polyfillsTableData } from '../../lib/prepare-table'
 import { getFrameworkSlug } from '../../lib/utils'
 import StatsTable, { type TableColumn } from '../../components/StatsTable.astro'
 
@@ -12,17 +12,14 @@ const columns = [
     href: (row: Record<string, unknown>) =>
       `/framework/${getFrameworkSlug(row.package as string)}`,
   },
-  { key: 'detected', header: 'Core-JS detected' },
-  { key: 'bundledSize', header: 'Matching JS files' },
-  {
-    key: 'unnecessaryModules',
-    header: 'Modules not needed by target browsers',
-  },
+  { key: 'everyBrowser', header: 'Every browser' },
+  { key: 'widelyAvailable', header: 'Widely available' },
+  { key: 'oldBrowsersOnly', header: 'Old browsers' },
 ] satisfies TableColumn[]
 ---
 
 <StatsTable
-  label="Core-JS signatures in build output by framework"
+  label="Polyfills by framework"
   columns={columns}
-  data={coreJsTableData}
+  data={polyfillsTableData}
 />

@@ -7,6 +7,7 @@ import type {
 import { prepareInitialLoadResources } from './initial-load'
 import { formatValue } from './chart'
 import { formatBaselineFeatures } from './baseline-features'
+import { formatPolyfillCells } from './polyfills'
 import { frameworksConfig } from '@framework-performance/results/frameworks-config'
 import { getCollection } from 'astro:content'
 import { formatTimeMs, getFrameworkSlug } from './utils'
@@ -217,20 +218,11 @@ export const devServerStartData = starterStats.map((f) => ({
   maxStart: formatTimeMs(f.devServer?.maxMs ?? Number.NaN),
 }))
 
-export const coreJsTableData = starterStats.map((f) => {
-  const hasCorejs = (f.vendoredCoreJsSize?.value ?? 0) > 0
-  return {
-    name: f.name,
-    package: f.package,
-    detected: f.vendoredCoreJsSize == null ? '—' : hasCorejs ? 'Yes' : 'No',
-    bundledSize: hasCorejs
-      ? `${((f.vendoredCoreJsSize?.value ?? 0) / 1024).toFixed(1)} KB`
-      : '—',
-    unnecessaryModules: hasCorejs
-      ? String(f.vendoredCoreJsUnnecessaryModules?.length ?? 0)
-      : '—',
-  }
-})
+export const polyfillsTableData = starterStats.map((f) => ({
+  name: f.name,
+  package: f.package,
+  ...formatPolyfillCells(f.polyfills?.files),
+}))
 
 export function formatBaselineStatus(
   status: 'high' | 'low' | false | null | undefined,

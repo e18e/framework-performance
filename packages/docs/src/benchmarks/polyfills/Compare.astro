@@ -1,0 +1,17 @@
+---
+import { starterStats } from '../../lib/prepare-chart'
+import { Content as Description } from './Description.mdx'
+import PolyfillList from './PolyfillList.astro'
+import PolyfillsTable from './PolyfillsTable.astro'
+import { Content as WidelyAvailable } from './WidelyAvailable.mdx'
+---
+
+<Description />
+
+<PolyfillsTable />
+
+<WidelyAvailable />
+
+{starterStats.map(({ name, polyfills }) => (
+  <PolyfillList name={name} files={polyfills?.files ?? []} />
+))}
