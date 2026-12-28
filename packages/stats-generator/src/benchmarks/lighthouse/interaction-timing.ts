@@ -1,6 +1,12 @@
 import { NavigationInsights } from 'lighthouse/core/computed/navigation-insights.js'
 import type { Artifacts, Result } from 'lighthouse'
-import type { InteractionTiming } from '../../types.ts'
+
+export interface InteractionTiming {
+  interactionLatency: number
+  inputDelay: number
+  processingDuration: number
+  presentationDelay: number
+}
 
 interface LighthouseAudit {
   details?: unknown

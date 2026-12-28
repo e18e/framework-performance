@@ -1,5 +1,7 @@
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
-import { runSSRLighthouse } from '../benchmarks/ssr-lighthouse/run-ssr-lighthouse.ts'
+import { runLighthouse } from '../benchmarks/lighthouse/run-lighthouse.ts'
+import { interactionScenarios } from '../benchmarks/lighthouse/interaction-scenarios.ts'
+import { measuredSSRLighthouse } from '../benchmarks/lighthouse/lighthouse-metrics.ts'
 import { benchmarkOutputPath } from '../utils/paths.ts'
 import {
   getBenchmarkContext,
@@ -12,11 +14,18 @@ async function main() {
     getBenchmarkContext({ project: 'app' })
   requireMeasurements(framework, ['ssrLighthouse'])
 
-  const ssrLighthouse = await runSSRLighthouse(
-    framework,
-    projectConfig,
-    measurementsConfig.ssrLighthouse,
-  )
+  const { path, runs, scenario } = measurementsConfig.ssrLighthouse
+  const metrics = await runLighthouse(framework, projectConfig, {
+    port: 3002,
+    path,
+    runs,
+    scenario: interactionScenarios[scenario]('ssr'),
+  })
+  const ssrLighthouse = measuredSSRLighthouse.parse({
+    name: 'ssrLighthouse',
+    project: 'app',
+    ...metrics,
+  })
 
   writeJsonFile(benchmarkOutputPath(packageName, 'ssrLighthouse-stats.json'), {
     frameworkVersion,

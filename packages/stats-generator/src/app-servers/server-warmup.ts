@@ -8,13 +8,9 @@ async function fetchPage(url: string, signal: AbortSignal): Promise<void> {
   }
 }
 
-export async function warmUpServer(
-  url: string,
-  warmDetailPage = false,
-): Promise<void> {
+export async function warmUpServer(urls: string[]): Promise<void> {
   const signal = AbortSignal.timeout(SERVER_WARMUP_TIMEOUT_MS)
-  await fetchPage(url, signal)
-  if (warmDetailPage) {
-    await fetchPage(`${url}/${crypto.randomUUID()}`, signal)
+  for (const url of urls) {
+    await fetchPage(url, signal)
   }
 }

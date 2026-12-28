@@ -229,38 +229,38 @@ export const InteractionWorkSummary = z.object({
   renderingWork: createIterationSummary('ms'),
 })
 
-export const CSRLighthouseBenchmark = BaseBenchmark.extend({
-  project: z.literal('app'),
-  name: z.literal('csrLighthouse'),
+const LighthouseNavigationIteration = z.object({
+  firstPaint: createValueWithUnit('ms', z.number().positive()),
+  firstContentfulPaint: createValueWithUnit('ms', z.number().positive()),
+})
+
+export const LighthouseNavigationMetrics = z.object({
+  iterations: createIteration(LighthouseNavigationIteration),
+  firstPaint: createIterationSummary('ms'),
+  firstContentfulPaint: createIterationSummary('ms'),
+})
+
+export const LighthouseInteractionMetrics = LighthouseNavigationMetrics.extend({
   iterations: createIteration(
-    z.object({
-      firstPaint: createValueWithUnit('ms', z.number().positive()),
-      firstContentfulPaint: createValueWithUnit('ms', z.number().positive()),
+    LighthouseNavigationIteration.extend({
       interaction: LighthouseInteractionTimingIteration,
       interactionWork: InteractionWorkIteration.optional(),
     }),
   ),
-  firstPaint: createIterationSummary('ms'),
-  firstContentfulPaint: createIterationSummary('ms'),
   interaction: LighthouseInteractionTimingSummary,
   interactionWork: InteractionWorkSummary.optional(),
+})
+
+export const CSRLighthouseBenchmark = BaseBenchmark.extend({
+  project: z.literal('app'),
+  name: z.literal('csrLighthouse'),
+  ...LighthouseInteractionMetrics.shape,
 })
 
 export const SSRLighthouseBenchmark = BaseBenchmark.extend({
   project: z.literal('app'),
   name: z.literal('ssrLighthouse'),
-  iterations: createIteration(
-    z.object({
-      firstPaint: createValueWithUnit('ms', z.number().positive()),
-      firstContentfulPaint: createValueWithUnit('ms', z.number().positive()),
-      interaction: LighthouseInteractionTimingIteration,
-      interactionWork: InteractionWorkIteration.optional(),
-    }),
-  ),
-  firstPaint: createIterationSummary('ms'),
-  firstContentfulPaint: createIterationSummary('ms'),
-  interaction: LighthouseInteractionTimingSummary,
-  interactionWork: InteractionWorkSummary.optional(),
+  ...LighthouseInteractionMetrics.shape,
 })
 
 export const InitialLoadResourceType = z.enum(InitialLoadResourceOptions)
