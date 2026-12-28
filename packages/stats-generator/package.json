@@ -5,10 +5,8 @@
   "type": "module",
   "scripts": {
     "run:ssr-request-throughput": "node src/measurements/run-ssr-request-throughput.ts",
-    "run:ssr-load": "node src/measurements/run-ssr-load.ts",
-    "run:ssr-load:containerized": "node src/measurements/run-containerized-ssr-load.ts",
-    "run:ssr-router-link-load": "SSR_LOAD_KIND=ssrLoadRouterLinks node src/measurements/run-ssr-load.ts",
-    "run:ssr-router-link-load:containerized": "SSR_LOAD_KIND=ssrLoadRouterLinks node src/measurements/run-containerized-ssr-load.ts",
+    "run:ssr-load": "node src/measurements/ssr-load.ts ssrLoad",
+    "run:ssr-router-link-load": "node src/measurements/ssr-load.ts ssrLoadRouterLinks",
     "verify:ssr-load": "node src/benchmarks/ssr-load/verify-ssr-load.ts",
     "serve:ssr-load": "node src/measurements/run-ssr-load-server.ts",
     "run:csr-lighthouse": "node src/measurements/run-csr-lighthouse.ts",

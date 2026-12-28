@@ -1,7 +1,3 @@
-import {
-  getSSRLoadKind,
-  getSSRLoadPath,
-} from '../benchmarks/ssr-load/config.ts'
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { cwd, env, exit, getgid, getuid, pid } from 'node:process'
@@ -9,6 +5,10 @@ import {
   getBenchmarkContext,
   requireMeasurements,
 } from '../utils/benchmark-context.ts'
+import {
+  getSSRLoadPath,
+  type SSRLoadMeasurementName,
+} from './ssr-load-config.ts'
 
 const RUN_SUFFIX = `${env.GITHUB_RUN_ID ?? 'local'}-${pid}`
 const NETWORK_NAME = `framework-performance-ssr-load-${RUN_SUFFIX}`
@@ -19,6 +19,11 @@ const nodeVersion = readFileSync(
   'utf8',
 ).trim()
 const NODE_IMAGE = `node:${nodeVersion}-bookworm-slim`
+
+const measurementScripts = {
+  ssrLoad: 'run-ssr-load.ts',
+  ssrLoadRouterLinks: 'run-ssr-router-link-load.ts',
+} as const satisfies Record<SSRLoadMeasurementName, string>
 
 function runDocker(
   args: string[],
@@ -53,10 +58,14 @@ async function ignoreDockerFailure(
   }
 }
 
-async function main() {
-  const { framework } = getBenchmarkContext({ project: 'app' })
-  const kind = getSSRLoadKind()
-  requireMeasurements(framework, [kind])
+export async function runSSRLoad(
+  name: SSRLoadMeasurementName,
+  frameworkName: string,
+) {
+  const { framework } = getBenchmarkContext({ project: 'app', frameworkName })
+  requireMeasurements(framework, [name])
+  const path = getSSRLoadPath(framework, name)
+  const measurementScript = measurementScripts[name]
 
   const workspaceDir = env.GITHUB_WORKSPACE ?? cwd()
   const user = `${getuid?.() ?? 0}:${getgid?.() ?? 0}`
@@ -104,12 +113,11 @@ async function main() {
       `${workspaceDir}:/workspace`,
       '--workdir',
       '/workspace',
-      '--env',
-      `SSR_LOAD_KIND=${kind}`,
       NODE_IMAGE,
       'node',
       'packages/stats-generator/src/measurements/run-ssr-load-server.ts',
       framework.name,
+      path,
     ])
 
     await runDocker([
@@ -129,18 +137,30 @@ async function main() {
       '--env',
       'RUNNER_OVERRIDE',
       '--env',
-      `SSR_LOAD_TARGET_URL=http://${SERVER_NAME}:3003${getSSRLoadPath(framework, kind)}`,
-      '--env',
-      `SSR_LOAD_KIND=${kind}`,
+      `SSR_LOAD_TARGET_URL=http://${SERVER_NAME}:3003${path}`,
       NODE_IMAGE,
       'node',
-      'packages/stats-generator/src/measurements/run-ssr-load.ts',
+      `packages/stats-generator/src/measurements/${measurementScript}`,
       framework.name,
     ])
     succeeded = true
   } finally {
     await cleanup(!succeeded)
   }
+}
+
+async function main() {
+  const name = process.argv[2]
+  if (name !== 'ssrLoad' && name !== 'ssrLoadRouterLinks') {
+    throw new Error(
+      'SSR load measurement is required (ssrLoad or ssrLoadRouterLinks).',
+    )
+  }
+  const frameworkName = process.argv[3]
+  if (!frameworkName) {
+    throw new Error('Framework name is required (e.g. astro).')
+  }
+  await runSSRLoad(name, frameworkName)
 }
 
 main().catch((error) => {

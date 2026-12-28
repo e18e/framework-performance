@@ -1,14 +1,7 @@
 import { SSRLoadStageOptions } from '@framework-performance/results/benchmark-types'
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
-import {
-  SSRLoadBenchmark,
-  SSRLoadRouterLinksBenchmark,
-} from '@framework-performance/results/benchmark-schemas'
+import { SSRLoadBenchmark } from '@framework-performance/results/benchmark-schemas'
 import { getLoadPeakStage } from '@framework-performance/results/selection'
-import {
-  getSSRLoadKind,
-  getSSRLoadPath,
-} from '../benchmarks/ssr-load/config.ts'
 import { runSSRLoad } from '../benchmarks/ssr-load/run-ssr-load.ts'
 import { benchmarkOutputPath } from '../utils/paths.ts'
 import {
@@ -16,48 +9,41 @@ import {
   requireMeasurements,
 } from '../utils/benchmark-context.ts'
 import { writeJsonFile } from '../utils/files.ts'
+import { getSSRLoadPath } from './ssr-load-config.ts'
 
 async function main() {
   const { packageName, framework, projectConfig, frameworkVersion } =
     getBenchmarkContext({ project: 'app' })
-  const kind = getSSRLoadKind()
-  requireMeasurements(framework, [kind])
+  requireMeasurements(framework, ['ssrLoad'])
 
-  const label =
-    kind === 'ssrLoad' ? 'SSR Load Test' : 'SSR Router Link Load Test'
-  console.info(`Running ${label} for ${packageName}...\n`)
+  console.info(`Running SSR Load Test for ${packageName}...\n`)
 
   const stats = await runSSRLoad(
     framework,
     projectConfig,
     {
-      ...measurementsConfig[kind],
-      path: getSSRLoadPath(framework, kind),
+      ...measurementsConfig.ssrLoad,
+      path: getSSRLoadPath(framework, 'ssrLoad'),
     },
     process.env.SSR_LOAD_TARGET_URL,
   )
 
-  const schema =
-    kind === 'ssrLoad' ? SSRLoadBenchmark : SSRLoadRouterLinksBenchmark
-  const measurement = schema.parse({
+  const ssrLoad = SSRLoadBenchmark.parse({
     ...stats,
-    name: kind,
+    name: 'ssrLoad',
     project: 'app',
     runner: process.env.RUNNER_OVERRIDE,
   })
-  writeJsonFile(
-    benchmarkOutputPath(packageName, `${measurement.name}-stats.json`),
-    {
-      frameworkVersion,
-      [measurement.name]: measurement,
-    },
-  )
+  writeJsonFile(benchmarkOutputPath(packageName, 'ssrLoad-stats.json'), {
+    frameworkVersion,
+    ssrLoad,
+  })
 
   const sweep =
-    measurement.iterations.iterations[measurement.representativeIterationIndex]!
+    ssrLoad.iterations.iterations[ssrLoad.representativeIterationIndex]!
   const peak = getLoadPeakStage(SSRLoadStageOptions.map((key) => sweep[key]))
   console.info(
-    `\n✓ Saved ${label} stats for ${packageName}: ${peak.requestsPerSecond.value} req/s at ${peak.connections} connections`,
+    `\n✓ Saved SSR Load Test stats for ${packageName}: ${peak.requestsPerSecond.value} req/s at ${peak.connections} connections`,
   )
 }
 

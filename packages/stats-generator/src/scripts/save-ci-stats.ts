@@ -9,7 +9,7 @@ import {
 } from '@framework-performance/results/benchmark-schemas'
 import { withSummaryVariance } from '@framework-performance/results/comparison'
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
-import { getSSRLoadPath } from '../benchmarks/ssr-load/config.ts'
+import { getSSRLoadPath } from '../measurements/ssr-load-config.ts'
 import { join } from 'node:path'
 import { ciFrameworks } from './ci-frameworks.ts'
 import { appendFileSync, existsSync, globSync } from 'node:fs'

@@ -22,10 +22,11 @@ export function requireMeasurements(
 
 export function getBenchmarkContext({
   project,
+  frameworkName = process.argv[2],
 }: {
   project: FrameworkProject
+  frameworkName?: string
 }) {
-  const frameworkName = process.argv[2]
   if (!frameworkName)
     throw new Error('Framework name is required (e.g. astro).')
 

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { getLoadPeakStage } from '@framework-performance/results/selection'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { getSSRLoadPath } from './config.ts'
+import { getSSRLoadPath } from '../../measurements/ssr-load-config.ts'
 import { verifySSRLoadTable } from './verify-table.ts'
 import { renderBaselineHtml } from '../shared/baseline-html.ts'
 import {

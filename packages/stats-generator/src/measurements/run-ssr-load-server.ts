@@ -1,7 +1,4 @@
-import {
-  getSSRLoadKind,
-  getSSRLoadPath,
-} from '../benchmarks/ssr-load/config.ts'
+import { getSSRLoadPath } from './ssr-load-config.ts'
 import {
   DEFAULT_SSR_LOAD_PORT,
   startSSRLoadServer,
@@ -16,8 +13,7 @@ async function main() {
   const { packageName, framework, projectConfig } = getBenchmarkContext({
     project: 'app',
   })
-  const kind = getSSRLoadKind()
-  requireMeasurements(framework, [kind])
+  requireMeasurements(framework, ['ssrLoad', 'ssrLoadRouterLinks'])
 
   const host = getHost('0.0.0.0')
   process.env.HOST = host
@@ -25,7 +21,7 @@ async function main() {
   process.env.PORT = String(port)
 
   console.info(`Starting SSR load server for ${packageName}...`)
-  const path = getSSRLoadPath(framework, kind)
+  const path = process.argv[3] ?? getSSRLoadPath(framework, 'ssrLoad')
   const stopServer = await startSSRLoadServer(projectConfig, path)
   console.info(`SSR load server is ready on http://${host}:${port}${path}`)
 

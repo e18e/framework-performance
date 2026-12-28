@@ -3,17 +3,11 @@ import {
   getLoadPeakStage,
   selectRepresentativeIteration,
 } from '@framework-performance/results/selection'
-import { SSRLoadBenchmark } from '@framework-performance/results/benchmark-schemas'
+import { SSRLoadStats } from '@framework-performance/results/benchmark-schemas'
 import { summarizeMetric } from '../shared/sample-statistics.ts'
 import { setTimeout as delay } from 'node:timers/promises'
 import autocannon from 'autocannon'
 import type { SSRLoadConfig, SSRLoadStageStats, SSRLoadSweep } from './types.ts'
-
-const SSRLoadStats = SSRLoadBenchmark.omit({
-  name: true,
-  project: true,
-  runner: true,
-})
 
 function round(value: number): number {
   return Math.round(value * 1000) / 1000
