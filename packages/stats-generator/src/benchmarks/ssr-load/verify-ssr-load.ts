@@ -15,7 +15,7 @@ for (const framework of frameworks) {
   const { app, measurements } = framework
   if (!app || !measurements.includes('ssrLoad')) continue
   if (selected.length && !selected.includes(framework.name)) continue
-  const stop = await startSSRLoadServer(
+  const server = await startSSRLoadServer(
     app,
     getSSRLoadPath(framework, 'ssrLoad'),
   )
@@ -36,6 +36,6 @@ for (const framework of frameworks) {
       )
     }
   } finally {
-    await stop()
+    await server.stop()
   }
 }

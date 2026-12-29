@@ -22,8 +22,8 @@ async function main() {
 
   console.info(`Starting SSR load server for ${packageName}...`)
   const path = process.argv[3] ?? getSSRLoadPath(framework, 'ssrLoad')
-  const stopServer = await startSSRLoadServer(projectConfig, path)
-  console.info(`SSR load server is ready on http://${host}:${port}${path}`)
+  const server = await startSSRLoadServer(projectConfig, path)
+  console.info(`SSR load server is ready on ${server.url}`)
 
   try {
     await new Promise<void>((resolve) => {
@@ -31,7 +31,7 @@ async function main() {
       process.once('SIGTERM', () => resolve())
     })
   } finally {
-    await stopServer()
+    await server.stop()
   }
 }
 

@@ -8,7 +8,7 @@ import {
   detectFeatures,
   yearOf,
 } from 'baseline-detector'
-import { startBenchmarkServer } from '../../app-servers/benchmark-server.ts'
+import { withBenchmarkServer } from '../../app-servers/benchmark-server.ts'
 import { getHost } from '../../app-servers/common.ts'
 import {
   browserBuildPath,
@@ -139,25 +139,17 @@ export async function scanBaselineFeatures(
 }
 
 async function fetchServedHtml(project: TestConfig, path: string) {
-  if (!project.serveScript) {
-    throw new Error(`Serve script is not configured for ${project.package}`)
-  }
-
-  const killServer = await startBenchmarkServer(
-    { package: project.package, serveScript: project.serveScript },
+  return withBenchmarkServer(
+    project,
     { host: BASELINE_HOST, port: BASELINE_PORT, readinessPath: path },
+    async (url) => {
+      const response = await fetch(url)
+      if (!response.ok) {
+        throw new Error(`${path} responded with ${response.status}`)
+      }
+      return response.text()
+    },
   )
-  try {
-    const response = await fetch(
-      `http://${BASELINE_HOST}:${BASELINE_PORT}${path}`,
-    )
-    if (!response.ok) {
-      throw new Error(`${path} responded with ${response.status}`)
-    }
-    return await response.text()
-  } finally {
-    await killServer()
-  }
 }
 
 /** Scans a project's built JS, plus its CSS and the HTML at `pagePath` if given. */

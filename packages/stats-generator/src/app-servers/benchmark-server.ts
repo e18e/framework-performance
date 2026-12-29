@@ -7,6 +7,24 @@ import { packagesDir } from '../utils/paths.ts'
 
 export type ResponseValidator = (response: Response) => Promise<boolean>
 
+interface BenchmarkServerConfig {
+  package: string
+  serveScript?: string
+}
+
+interface BenchmarkServerOptions {
+  host: string
+  port: number
+  readinessPath: string
+  timeoutMs?: number
+  readiness?: ReadinessOptions
+}
+
+interface BenchmarkServerHandle {
+  url: string
+  stop: () => Promise<void>
+}
+
 interface ReadinessOptions {
   headers?: RequestInit['headers']
   isReady?: ResponseValidator
@@ -37,15 +55,13 @@ export async function waitForBenchmarkServer(
 }
 
 export async function startBenchmarkServer(
-  config: { package: string; serveScript: string },
-  options: {
-    host: string
-    port: number
-    readinessPath: string
-    timeoutMs?: number
-    readiness?: ReadinessOptions
-  },
-): Promise<() => Promise<void>> {
+  config: BenchmarkServerConfig,
+  options: BenchmarkServerOptions,
+): Promise<BenchmarkServerHandle> {
+  if (!config.serveScript) {
+    throw new Error(`Serve script is not configured for ${config.package}`)
+  }
+
   const { host, port, readinessPath, timeoutMs = 30_000 } = options
   const scriptPath = fileURLToPath(
     new URL(`./${config.serveScript}`, import.meta.url),
@@ -104,5 +120,18 @@ export async function startBenchmarkServer(
       { cause: error },
     )
   }
-  return stop
+  return { url, stop }
+}
+
+export async function withBenchmarkServer<T>(
+  config: BenchmarkServerConfig,
+  options: BenchmarkServerOptions,
+  benchmark: (url: string) => Promise<T>,
+): Promise<T> {
+  const server = await startBenchmarkServer(config, options)
+  try {
+    return await benchmark(server.url)
+  } finally {
+    await server.stop()
+  }
 }
