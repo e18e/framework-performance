@@ -287,23 +287,27 @@ while resolving peers for only the selected packages.
   switches to a detached background server when it detects an AI agent
   terminal.
 
-### Core-JS Polyfills
+### Polyfills
 
-- The scanner searches JavaScript build output files, including browser and
-  server files, for vendored
-  [core-js](https://github.com/zloirock/core-js/blob/master/packages/core-js-compat/README.md)
-  signatures. A match indicates that core-js code is present, but does not by
-  itself establish whether that code is unnecessary for every supported runtime.
-- Detected core-js versions are compared with the modules required by the last 2
-  major versions of Chrome, Firefox, Safari, and Edge.
-- The module count comes from the **full detected core-js release**: it counts
-  modules that those browser targets support natively. The scanner does not
-  verify that each counted module appears in the build output. Browser targets
-  also do not determine what server runtimes need.
-- The reported size is the combined size of JavaScript files with a core-js
-  signature. It includes any other code in those files and is not the size of
-  core-js itself.
-- For Void, the core-js scan includes both the Worker and client build output.
+- The scanner uses
+  [web-features-polyfills](https://github.com/e18e/web-features-polyfills) to find
+  polyfills in the JavaScript from each starter package's browser-facing production
+  build output. It scans the same output as [Browser Baseline](#browser-baseline).
+- It also counts newer syntax that the build rewrote for older browsers, such as
+  optional chaining.
+- Every browser lists the polyfills in files that all browsers load. Old browsers
+  counts the ones in files loaded with `<script nomodule>`, which browsers that
+  support JavaScript modules skip.
+- Widely available counts the polyfills sent to every browser for something that
+  all major browsers have supported for at least 30 months, so they are probably
+  not needed. The [Baseline](https://web.dev/baseline) status comes from
+  [web-features](https://github.com/web-platform-dx/web-features).
+- None means that the scanner recognized no polyfills. It knows common ones such as
+  core-js, so it can miss custom code. Polyfills that an app or its other
+  dependencies add are not covered.
+- Solid and SvelteKit replace `window.fetch` with a function that still calls the
+  native one, so `fetch` is ignored for them in
+  [`run-polyfills.ts`](https://github.com/e18e/framework-performance/blob/main/packages/stats-generator/src/benchmarks/polyfills/run-polyfills.ts).
 
 ### Browser Baseline
 

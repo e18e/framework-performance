@@ -1,6 +1,5 @@
 import type {
   BenchmarkResult,
-  CoreJsBenchmark,
   DependencyCountBenchmark,
 } from '@framework-performance/results/benchmark-schemas'
 import type { z } from 'astro/zod'
@@ -159,7 +158,6 @@ export interface ChartMeasurement {
   warmBuild?: {
     medianMs?: number
   }
-  vendoredCoreJsSize?: z.output<typeof CoreJsBenchmark>['totalVendoredSize']
   serverSideRendered?: {
     firstPaint?: number
     firstContentfulPaint?: number

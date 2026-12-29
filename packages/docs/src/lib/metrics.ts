@@ -80,14 +80,6 @@ export const metricCatalogue = {
     valueFormat: 's',
     yAxisLabel: 'Seconds',
   },
-  vendoredCoreJsSize: {
-    id: 'vendoredCoreJsSize',
-    title: 'Size of JS Files Containing Core-JS',
-    valueFormat: 'kb',
-    yAxisLabel: 'KB',
-    description:
-      'Combined size of matching build output files, including any other code in those files.',
-  },
   'serverSideRendered.firstPaint': {
     id: 'serverSideRendered.firstPaint',
     title: 'Server First Paint (Lighthouse)',

@@ -1,0 +1,71 @@
+---
+import { preparePolyfills } from '../../lib/polyfills'
+
+interface Props {
+  name: string
+  files: Parameters<typeof preparePolyfills>[0]
+}
+
+const { name, files } = Astro.props
+const { widelyAvailable, notWidelyAvailable, oldBrowsersOnly } =
+  preparePolyfills(files)
+---
+
+{widelyAvailable.length > 0 && (
+  <>
+    <p>
+      <strong>{name}</strong> sends these to every browser, and all of them are
+      widely available:
+    </p>
+    <ul>
+      {widelyAvailable.map((polyfill) => (
+        <li>
+          <code>{polyfill}</code>
+        </li>
+      ))}
+    </ul>
+  </>
+)}
+{notWidelyAvailable.length > 0 && (
+  <>
+    <p>
+      <strong>{name}</strong> sends these to every browser, and they are not
+      widely available yet:
+    </p>
+    <ul>
+      {notWidelyAvailable.map((polyfill) => (
+        <li>
+          <code>{polyfill}</code>
+        </li>
+      ))}
+    </ul>
+  </>
+)}
+{oldBrowsersOnly.length > 0 && (
+  <details>
+    <summary>
+      {name}: {oldBrowsersOnly.length} polyfills that only old browsers load
+    </summary>
+    <ul>
+      {oldBrowsersOnly.map((polyfill) => (
+        <li>
+          <code>{polyfill}</code>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+</style>
