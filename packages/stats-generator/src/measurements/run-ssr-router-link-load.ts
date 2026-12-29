@@ -12,15 +12,15 @@ import {
 import { writeJsonFile } from '../utils/files.ts'
 
 async function main() {
-  const { packageName, framework, projectConfig, frameworkVersion } =
-    getBenchmarkContext({ project: 'app' })
+  const { packageName, framework, frameworkVersion } = getBenchmarkContext({
+    project: 'app',
+  })
   requireMeasurements(framework, ['ssrLoadRouterLinks'])
 
   console.info(`Running SSR Router Link Load Test for ${packageName}...\n`)
 
   const stats = await runSSRLoad(
     framework,
-    projectConfig,
     {
       ...measurementsConfig.ssrLoadRouterLinks,
       validateResponse: validateSSRLoadTableResponse,

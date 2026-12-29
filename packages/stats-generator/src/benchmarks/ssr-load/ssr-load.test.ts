@@ -18,6 +18,7 @@ import {
   runLoadTest,
   summarizeBenchmarkSweeps,
 } from './run-load-test.ts'
+import { runSSRLoad } from './run-ssr-load.ts'
 import type { SSRLoadStageStats } from './types.ts'
 import { testData } from '../../../../testdata/src/ssr.ts'
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
@@ -88,6 +89,13 @@ test('load peak fails explicitly when no stage qualifies', () => {
       /No valid SSR load peak: no stage completed with zero errors/,
     )
   }
+})
+
+test('load benchmarks require a target server URL', async () => {
+  await assert.rejects(
+    runSSRLoad(frameworksConfig[0]!, config, undefined),
+    /SSR_LOAD_TARGET_URL is required/,
+  )
 })
 
 test('routes and result keys separate the two load tests', () => {

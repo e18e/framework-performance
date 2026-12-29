@@ -13,15 +13,15 @@ import { writeJsonFile } from '../utils/files.ts'
 import { getSSRLoadPath } from './ssr-load-config.ts'
 
 async function main() {
-  const { packageName, framework, projectConfig, frameworkVersion } =
-    getBenchmarkContext({ project: 'app' })
+  const { packageName, framework, frameworkVersion } = getBenchmarkContext({
+    project: 'app',
+  })
   requireMeasurements(framework, ['ssrLoad'])
 
   console.info(`Running SSR Load Test for ${packageName}...\n`)
 
   const stats = await runSSRLoad(
     framework,
-    projectConfig,
     {
       ...measurementsConfig.ssrLoad,
       path: getSSRLoadPath(framework, 'ssrLoad'),
