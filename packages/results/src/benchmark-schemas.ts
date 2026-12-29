@@ -342,10 +342,7 @@ const SSRLoadStageSummary = z.object({
   maxLatency: createIterationSummary('ms'),
 })
 
-export const SSRLoadBenchmark = BaseBenchmark.extend({
-  runner: z.string().min(1).optional(),
-  project: z.literal('app'),
-  name: z.literal('ssrLoad'),
+export const SSRLoadStats = z.object({
   // Each iteration runs all seven connection stages in order.
   iterations: createIteration(
     z.object({
@@ -371,6 +368,13 @@ export const SSRLoadBenchmark = BaseBenchmark.extend({
   stage5: SSRLoadStageSummary,
   stage6: SSRLoadStageSummary,
   stage7: SSRLoadStageSummary,
+})
+
+export const SSRLoadBenchmark = BaseBenchmark.extend({
+  runner: z.string().min(1).optional(),
+  project: z.literal('app'),
+  name: z.literal('ssrLoad'),
+  ...SSRLoadStats.shape,
 })
 
 export const SSRLoadRouterLinksBenchmark = SSRLoadBenchmark.extend({

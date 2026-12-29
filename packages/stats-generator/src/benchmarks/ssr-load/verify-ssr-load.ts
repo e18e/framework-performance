@@ -3,13 +3,12 @@ import {
   type FrameworkConfig,
 } from '@framework-performance/results/frameworks-config'
 import { startSSRLoadServer } from './server.ts'
-import { getSSRLoadPath } from './config.ts'
+import { getSSRLoadPath } from '../../measurements/ssr-load-config.ts'
 import { verifySSRLoadTable } from './verify-table.ts'
 
 // Validate production builds without measuring or writing benchmark results.
 process.env.HOST = '127.0.0.1'
 process.env.PORT = '3003'
-process.env.SSR_LOAD_KIND = 'ssrLoad'
 const selected = process.argv.slice(2)
 const frameworks: FrameworkConfig[] = frameworksConfig
 for (const framework of frameworks) {

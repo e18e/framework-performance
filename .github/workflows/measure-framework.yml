@@ -297,7 +297,7 @@ jobs:
         run: pnpm build
 
       - name: Run SSR load benchmark
-        run: pnpm --filter @framework-performance/stats-generator run:ssr-load:containerized ${{ matrix.framework.name }}
+        run: pnpm --filter @framework-performance/stats-generator run:ssr-load ${{ matrix.framework.name }}
 
       - name: Upload SSR load stats
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -344,7 +344,7 @@ jobs:
         run: pnpm build
 
       - name: Run SSR router link load benchmark
-        run: pnpm --filter @framework-performance/stats-generator run:ssr-router-link-load:containerized ${{ matrix.framework.name }}
+        run: pnpm --filter @framework-performance/stats-generator run:ssr-router-link-load ${{ matrix.framework.name }}
 
       - name: Upload SSR router link load stats
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
