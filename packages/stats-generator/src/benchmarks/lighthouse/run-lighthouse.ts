@@ -25,6 +25,7 @@ interface LighthouseConfig {
   runs: number
   path: string
   scenario?: InteractionScenario
+  measureLargestContentfulPaint?: boolean
 }
 
 async function runOnce(
@@ -32,6 +33,7 @@ async function runOnce(
   chromiumPath: string,
   fullDocumentNavigation: boolean,
   scenario?: InteractionScenario,
+  measureLargestContentfulPaint = false,
 ): Promise<LighthouseRunResult> {
   const browser = await puppeteer.launch({
     executablePath: chromiumPath,
@@ -52,6 +54,9 @@ async function runOnce(
         onlyAudits: [
           'metrics',
           'first-contentful-paint',
+          ...(measureLargestContentfulPaint
+            ? ['largest-contentful-paint']
+            : []),
           ...(scenario ? ['inp-breakdown-insight'] : []),
         ],
       },
@@ -109,6 +114,12 @@ async function runOnce(
       firstPaint: metricsItems?.observedFirstPaint ?? null,
       firstContentfulPaint:
         navLhr.audits['first-contentful-paint']?.numericValue ?? null,
+      ...(measureLargestContentfulPaint
+        ? {
+            largestContentfulPaint:
+              navLhr.audits['largest-contentful-paint']?.numericValue ?? null,
+          }
+        : {}),
     }
     if (!scenario) return navigation
 
@@ -132,7 +143,7 @@ async function runOnce(
 
 async function measureLighthouse(
   url: string,
-  { runs, scenario }: LighthouseConfig,
+  { runs, scenario, measureLargestContentfulPaint = false }: LighthouseConfig,
   fullDocumentNavigation: boolean,
 ) {
   const chromiumPath = findChromium()
@@ -148,11 +159,21 @@ async function measureLighthouse(
   for (let i = 0; i < runs; i++) {
     console.info(`  Run ${i + 1}/${runs}...`)
     results.push(
-      await runOnce(url, chromiumPath, fullDocumentNavigation, scenario),
+      await runOnce(
+        url,
+        chromiumPath,
+        fullDocumentNavigation,
+        scenario,
+        measureLargestContentfulPaint,
+      ),
     )
   }
 
-  return assembleLighthouseMetrics(results, scenario !== undefined)
+  return assembleLighthouseMetrics(
+    results,
+    scenario !== undefined,
+    measureLargestContentfulPaint,
+  )
 }
 
 export async function runLighthouse(

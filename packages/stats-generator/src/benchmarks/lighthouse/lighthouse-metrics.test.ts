@@ -72,6 +72,63 @@ test('requires valid navigation metrics for every run even without an interactio
   )
 })
 
+test('records LCP only when requested', () => {
+  const samples = interactionSamples.map((sample) => ({
+    ...sample,
+    largestContentfulPaint: sample.firstPaint + 2,
+  }))
+  for (const measureInteraction of [false, true]) {
+    const defaults = assembleLighthouseMetrics(samples, measureInteraction)
+    assert.equal(Object.hasOwn(defaults, 'largestContentfulPaint'), false)
+    assert.equal(
+      defaults.iterations.iterations.some((run) =>
+        Object.hasOwn(run, 'largestContentfulPaint'),
+      ),
+      false,
+    )
+
+    const result = assembleLighthouseMetrics(samples, measureInteraction, true)
+    assert.deepEqual(result.largestContentfulPaint, {
+      unit: 'ms',
+      mean: 4,
+      median: 4,
+      min: 3,
+      max: 5,
+    })
+    assert.deepEqual(
+      result.iterations.iterations.map((run) => run.largestContentfulPaint),
+      [
+        { value: 3, unit: 'ms' },
+        { value: 5, unit: 'ms' },
+      ],
+    )
+  }
+})
+
+test('requires finite positive LCP in every run when requested', () => {
+  for (const largestContentfulPaint of [
+    undefined,
+    null,
+    0,
+    -1,
+    NaN,
+    Infinity,
+  ]) {
+    assert.throws(
+      () =>
+        assembleLighthouseMetrics(
+          [
+            { ...navigationSamples[0], largestContentfulPaint: 3 },
+            { ...navigationSamples[1], largestContentfulPaint },
+          ],
+          false,
+          true,
+        ),
+      /LCP was missing, non-finite, or zero/,
+    )
+  }
+})
+
 test('requires interaction timing and work for every run when a scenario is supplied', () => {
   assert.throws(
     () =>
