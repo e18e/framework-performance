@@ -12,6 +12,7 @@ import { summarizeMetric } from '../shared/sample-statistics.ts'
 export interface LighthouseRunResult {
   firstPaint: number | null
   firstContentfulPaint: number | null
+  largestContentfulPaint?: number | null
   interaction?: InteractionTiming | null
   interactionWork?: InteractionWork | null
 }
@@ -63,7 +64,7 @@ function interactionSampleMetrics(sample: InteractionSample) {
   }
 }
 
-export function assembleLighthouseMetrics(
+function assembleStandardLighthouseMetrics(
   results: LighthouseRunResult[],
   measureInteraction: boolean,
 ) {
@@ -157,6 +158,52 @@ export function assembleLighthouseMetrics(
       ]),
     ),
   })
+}
+
+export function assembleLighthouseMetrics(
+  results: LighthouseRunResult[],
+  measureInteraction: boolean,
+  measureLargestContentfulPaint = false,
+) {
+  const metrics = assembleStandardLighthouseMetrics(results, measureInteraction)
+  const values = measureLargestContentfulPaint
+    ? results.map(({ largestContentfulPaint }) => {
+        if (
+          largestContentfulPaint == null ||
+          !Number.isFinite(largestContentfulPaint) ||
+          largestContentfulPaint <= 0
+        ) {
+          throw new Error('LCP was missing, non-finite, or zero')
+        }
+        return largestContentfulPaint
+      })
+    : undefined
+
+  return {
+    ...metrics,
+    ...(values
+      ? {
+          largestContentfulPaint: {
+            unit: 'ms' as const,
+            ...summarizeMetric(values),
+          },
+        }
+      : {}),
+    iterations: {
+      ...metrics.iterations,
+      iterations: metrics.iterations.iterations.map((run, index) => ({
+        ...run,
+        ...(values
+          ? {
+              largestContentfulPaint: {
+                value: values[index],
+                unit: 'ms' as const,
+              },
+            }
+          : {}),
+      })),
+    },
+  }
 }
 
 function hasInteractionWork(value: {
