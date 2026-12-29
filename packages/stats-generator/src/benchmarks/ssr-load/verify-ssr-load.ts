@@ -4,7 +4,7 @@ import {
 } from '@framework-performance/results/frameworks-config'
 import { startSSRLoadServer } from './server.ts'
 import { getSSRLoadPath } from '../../measurements/ssr-load-config.ts'
-import { verifySSRLoadTable } from './verify-table.ts'
+import { validateSSRLoadTableResponse } from './verify-table.ts'
 
 // Validate production builds without measuring or writing benchmark results.
 process.env.HOST = '127.0.0.1'
@@ -30,7 +30,7 @@ for (const framework of frameworks) {
       })
       if (!response.ok)
         throw new Error(`${app.package} ${path}: HTTP ${response.status}`)
-      verifySSRLoadTable(await response.text())
+      await validateSSRLoadTableResponse(response)
       console.info(
         `✓ ${app.package} ${path}: 1,000 rows, three columns, UUID data, View → links and detail destinations`,
       )

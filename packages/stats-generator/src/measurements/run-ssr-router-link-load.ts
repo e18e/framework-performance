@@ -3,6 +3,7 @@ import { measurementsConfig } from '@framework-performance/results/measurements-
 import { SSRLoadRouterLinksBenchmark } from '@framework-performance/results/benchmark-schemas'
 import { getLoadPeakStage } from '@framework-performance/results/selection'
 import { runSSRLoad } from '../benchmarks/ssr-load/run-ssr-load.ts'
+import { validateSSRLoadTableResponse } from '../benchmarks/ssr-load/verify-table.ts'
 import { benchmarkOutputPath } from '../utils/paths.ts'
 import {
   getBenchmarkContext,
@@ -11,16 +12,19 @@ import {
 import { writeJsonFile } from '../utils/files.ts'
 
 async function main() {
-  const { packageName, framework, projectConfig, frameworkVersion } =
-    getBenchmarkContext({ project: 'app' })
+  const { packageName, framework, frameworkVersion } = getBenchmarkContext({
+    project: 'app',
+  })
   requireMeasurements(framework, ['ssrLoadRouterLinks'])
 
   console.info(`Running SSR Router Link Load Test for ${packageName}...\n`)
 
   const stats = await runSSRLoad(
     framework,
-    projectConfig,
-    measurementsConfig.ssrLoadRouterLinks,
+    {
+      ...measurementsConfig.ssrLoadRouterLinks,
+      validateResponse: validateSSRLoadTableResponse,
+    },
     process.env.SSR_LOAD_TARGET_URL,
   )
 

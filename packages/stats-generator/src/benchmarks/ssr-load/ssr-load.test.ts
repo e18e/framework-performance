@@ -4,17 +4,22 @@ import {
   SSRLoadRouterLinksBenchmark,
 } from '@framework-performance/results/benchmark-schemas'
 import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { getLoadPeakStage } from '@framework-performance/results/selection'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { getSSRLoadPath } from '../../measurements/ssr-load-config.ts'
-import { verifySSRLoadTable } from './verify-table.ts'
+import {
+  validateSSRLoadTableResponse,
+  verifySSRLoadTable,
+} from './verify-table.ts'
 import { renderBaselineHtml } from '../shared/baseline-html.ts'
 import {
   measureLoadStage,
   runLoadTest,
   summarizeBenchmarkSweeps,
 } from './run-load-test.ts'
+import { runSSRLoad } from './run-ssr-load.ts'
 import type { SSRLoadStageStats } from './types.ts'
 import { testData } from '../../../../testdata/src/ssr.ts'
 import { measurementsConfig } from '@framework-performance/results/measurements-config'
@@ -84,6 +89,34 @@ test('load peak fails explicitly when no stage qualifies', () => {
       () => getLoadPeakStage(stages),
       /No valid SSR load peak: no stage completed with zero errors/,
     )
+  }
+})
+
+test('load benchmarks require a target server URL', async () => {
+  await assert.rejects(
+    runSSRLoad(frameworksConfig[0]!, config, undefined),
+    /SSR_LOAD_TARGET_URL is required/,
+  )
+})
+
+test('load benchmarks surface response validation failures after readiness', async () => {
+  const html = renderBaselineHtml(await testData()).replace(/<tr>.*?<\/tr>/, '')
+  const server = createServer((_request, response) => response.end(html))
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  assert.ok(address && typeof address !== 'string')
+  try {
+    await assert.rejects(
+      runSSRLoad(
+        frameworksConfig[0]!,
+        { ...config, validateResponse: validateSSRLoadTableResponse },
+        `http://127.0.0.1:${address.port}`,
+      ),
+      /Expected 1,000 SSR rows/,
+    )
+  } finally {
+    server.closeAllConnections()
+    await new Promise<void>((resolve) => server.close(() => resolve()))
   }
 })
 
@@ -166,6 +199,7 @@ test('load tests reject a stage count that does not match the result schema', as
 test('HTTP table verification rejects missing rows, wrong columns, text, and destinations', async () => {
   const html = renderBaselineHtml(await testData())
   verifySSRLoadTable(html)
+  assert.equal(await validateSSRLoadTableResponse(new Response(html)), true)
   for (const invalid of [
     html.replace(/<tr>.*?<\/tr>/, ''),
     html.replace(/<td>.*?<\/td>/, ''),
@@ -173,6 +207,7 @@ test('HTTP table verification rejects missing rows, wrong columns, text, and des
     html.replace('/server-side-rendered/', '/wrong/'),
   ]) {
     assert.throws(() => verifySSRLoadTable(invalid))
+    await assert.rejects(validateSSRLoadTableResponse(new Response(invalid)))
   }
 })
 

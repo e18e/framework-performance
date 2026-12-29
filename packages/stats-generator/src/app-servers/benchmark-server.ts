@@ -5,9 +5,11 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { packagesDir } from '../utils/paths.ts'
 
+export type ResponseValidator = (response: Response) => Promise<boolean>
+
 interface ReadinessOptions {
   headers?: RequestInit['headers']
-  isReady?: (response: Response) => Promise<boolean>
+  isReady?: ResponseValidator
 }
 
 export async function waitForBenchmarkServer(
@@ -19,11 +21,14 @@ export async function waitForBenchmarkServer(
     signal.throwIfAborted()
     try {
       const response = await fetch(url, { signal, headers: options.headers })
-      const ready =
-        response.status === 200 &&
-        (!options.isReady || (await options.isReady(response)))
-      if (!response.bodyUsed) await response.body?.cancel()
-      if (ready) return
+      try {
+        const ready =
+          response.status === 200 &&
+          (!options.isReady || (await options.isReady(response)))
+        if (ready) return
+      } finally {
+        if (!response.bodyUsed) await response.body?.cancel()
+      }
     } catch {
       signal.throwIfAborted()
     }
