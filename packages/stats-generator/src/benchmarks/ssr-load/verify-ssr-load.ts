@@ -18,7 +18,6 @@ for (const framework of frameworks) {
   const stop = await startSSRLoadServer(
     app,
     getSSRLoadPath(framework, 'ssrLoad'),
-    validateSSRLoadTableResponse,
   )
   try {
     const kinds = measurements.includes('ssrLoadRouterLinks')

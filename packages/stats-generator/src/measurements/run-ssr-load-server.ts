@@ -3,7 +3,6 @@ import {
   DEFAULT_SSR_LOAD_PORT,
   startSSRLoadServer,
 } from '../benchmarks/ssr-load/server.ts'
-import { validateSSRLoadTableResponse } from '../benchmarks/ssr-load/verify-table.ts'
 import { getHost, getPort } from '../app-servers/common.ts'
 import {
   getBenchmarkContext,
@@ -23,11 +22,7 @@ async function main() {
 
   console.info(`Starting SSR load server for ${packageName}...`)
   const path = process.argv[3] ?? getSSRLoadPath(framework, 'ssrLoad')
-  const stopServer = await startSSRLoadServer(
-    projectConfig,
-    path,
-    validateSSRLoadTableResponse,
-  )
+  const stopServer = await startSSRLoadServer(projectConfig, path)
   console.info(`SSR load server is ready on http://${host}:${port}${path}`)
 
   try {

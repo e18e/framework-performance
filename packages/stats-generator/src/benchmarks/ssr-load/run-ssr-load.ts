@@ -33,6 +33,6 @@ export async function runSSRLoad(
 
   url.pathname = config.path
   console.info(`Using remote server for ${framework.displayName}: ${url}`)
-  await waitForSSRLoadServer(url.toString(), config.validateResponse)
+  await waitForSSRLoadServer(url.toString())
   return measureSSRLoad(url.toString(), config)
 }

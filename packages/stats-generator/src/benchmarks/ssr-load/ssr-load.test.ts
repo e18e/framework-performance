@@ -4,6 +4,7 @@ import {
   SSRLoadRouterLinksBenchmark,
 } from '@framework-performance/results/benchmark-schemas'
 import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { getLoadPeakStage } from '@framework-performance/results/selection'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -96,6 +97,27 @@ test('load benchmarks require a target server URL', async () => {
     runSSRLoad(frameworksConfig[0]!, config, undefined),
     /SSR_LOAD_TARGET_URL is required/,
   )
+})
+
+test('load benchmarks surface response validation failures after readiness', async () => {
+  const html = renderBaselineHtml(await testData()).replace(/<tr>.*?<\/tr>/, '')
+  const server = createServer((_request, response) => response.end(html))
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  assert.ok(address && typeof address !== 'string')
+  try {
+    await assert.rejects(
+      runSSRLoad(
+        frameworksConfig[0]!,
+        { ...config, validateResponse: validateSSRLoadTableResponse },
+        `http://127.0.0.1:${address.port}`,
+      ),
+      /Expected 1,000 SSR rows/,
+    )
+  } finally {
+    server.closeAllConnections()
+    await new Promise<void>((resolve) => server.close(() => resolve()))
+  }
 })
 
 test('routes and result keys separate the two load tests', () => {
