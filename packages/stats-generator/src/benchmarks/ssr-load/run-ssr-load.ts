@@ -7,10 +7,18 @@ import {
   startSSRLoadServer,
   waitForSSRLoadServer,
 } from './server.ts'
-import { verifySSRLoadTable } from './verify-table.ts'
 
 async function measureSSRLoad(url: string, config: SSRLoadConfig) {
-  verifySSRLoadTable(await (await fetch(url)).text())
+  if (config.validateResponse) {
+    const response = await fetch(url)
+    try {
+      if (!(await config.validateResponse(response))) {
+        throw new Error(`SSR load response validation failed for ${url}`)
+      }
+    } finally {
+      if (!response.bodyUsed) await response.body?.cancel()
+    }
+  }
   return runLoadTest(url, config)
 }
 
@@ -28,7 +36,7 @@ export async function runSSRLoad(
 
     url.pathname = config.path
     console.info(`Using remote server for ${framework.displayName}: ${url}`)
-    await waitForSSRLoadServer(url.toString())
+    await waitForSSRLoadServer(url.toString(), config.validateResponse)
     return measureSSRLoad(url.toString(), config)
   }
 
@@ -37,7 +45,11 @@ export async function runSSRLoad(
   const url = `http://${host}:${port}${config.path}`
 
   console.info(`Starting server for ${framework.displayName}...`)
-  const killServer = await startSSRLoadServer(app, config.path)
+  const killServer = await startSSRLoadServer(
+    app,
+    config.path,
+    config.validateResponse,
+  )
 
   try {
     console.info(`Running SSR load benchmark for ${framework.displayName}...`)

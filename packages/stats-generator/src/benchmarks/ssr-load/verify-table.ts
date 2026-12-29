@@ -35,3 +35,10 @@ export function verifySSRLoadTable(html: string): void {
   }
   assert.equal(ids.size, 1000, 'Expected unique row ids')
 }
+
+export async function validateSSRLoadTableResponse(
+  response: Response,
+): Promise<boolean> {
+  verifySSRLoadTable(await response.text())
+  return true
+}
