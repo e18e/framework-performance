@@ -2,7 +2,7 @@ import { findChromium } from '../../utils/find-chromium.ts'
 import puppeteer from 'puppeteer-core'
 import { startFlow } from 'lighthouse'
 import type { FrameworkConfig, TestConfig } from '../../types.ts'
-import { startBenchmarkServer } from '../../app-servers/benchmark-server.ts'
+import { withBenchmarkServer } from '../../app-servers/benchmark-server.ts'
 import { getHost } from '../../app-servers/common.ts'
 import type { InteractionScenario } from './interaction-scenarios.ts'
 import {
@@ -160,29 +160,19 @@ export async function runLighthouse(
   app: TestConfig,
   config: LighthouseConfig,
 ) {
-  if (!app.serveScript) {
-    throw new Error(`Serve script is not configured for ${app.package}`)
-  }
-
   console.info(`Starting server for ${framework.displayName}...`)
-  const killServer = await startBenchmarkServer(
-    { package: app.package, serveScript: app.serveScript },
+  return withBenchmarkServer(
+    app,
     {
       host: LIGHTHOUSE_HOST,
       port: config.port,
       readinessPath: config.path,
     },
+    (url) => {
+      console.info(
+        `Running Lighthouse benchmark for ${framework.displayName}...`,
+      )
+      return measureLighthouse(url, config, app.fullDocumentNavigation ?? false)
+    },
   )
-
-  try {
-    console.info(`Running Lighthouse benchmark for ${framework.displayName}...`)
-    const url = `http://${LIGHTHOUSE_HOST}:${config.port}${config.path}`
-    return await measureLighthouse(
-      url,
-      config,
-      app.fullDocumentNavigation ?? false,
-    )
-  } finally {
-    await killServer()
-  }
 }

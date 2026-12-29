@@ -1,5 +1,5 @@
 import type { FrameworkConfig, TestConfig } from '../../types.ts'
-import { startBenchmarkServer } from '../../app-servers/benchmark-server.ts'
+import { withBenchmarkServer } from '../../app-servers/benchmark-server.ts'
 import { getHost } from '../../app-servers/common.ts'
 import puppeteer from 'puppeteer-core'
 
@@ -48,21 +48,19 @@ export async function runInitialLoad(
   app: TestConfig,
   path: string,
 ) {
-  if (!app.serveScript) {
-    throw new Error(`Serve script is not configured for ${app.package}`)
-  }
-
   console.info(`Starting server for ${framework.displayName}...`)
-  const killServer = await startBenchmarkServer(
-    { package: app.package, serveScript: app.serveScript },
+  return withBenchmarkServer(
+    app,
     {
       host: INITIAL_LOAD_HOST,
       port: INITIAL_LOAD_PORT,
       readinessPath: path,
     },
+    (url) => {
+      console.info(
+        `Running initial load benchmark for ${framework.displayName}...`,
+      )
+      return measureInitialLoad(url)
+    },
   )
-
-  console.info(`Running initial load benchmark for ${framework.displayName}...`)
-  const url = `http://${INITIAL_LOAD_HOST}:${INITIAL_LOAD_PORT}${path}`
-  return measureInitialLoad(url).finally(killServer)
 }

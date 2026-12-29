@@ -13,18 +13,11 @@ export function waitForSSRLoadServer(url: string) {
   return waitForBenchmarkServer(url, AbortSignal.timeout(30_000), { headers })
 }
 
-export async function startSSRLoadServer(app: TestConfig, path: string) {
-  if (!app.serveScript) {
-    throw new Error(`Serve script is not configured for ${app.package}`)
-  }
-
-  return startBenchmarkServer(
-    { package: app.package, serveScript: app.serveScript },
-    {
-      host: getHost(),
-      port: getPort(DEFAULT_SSR_LOAD_PORT),
-      readinessPath: path,
-      readiness: { headers },
-    },
-  )
+export function startSSRLoadServer(app: TestConfig, path: string) {
+  return startBenchmarkServer(app, {
+    host: getHost(),
+    port: getPort(DEFAULT_SSR_LOAD_PORT),
+    readinessPath: path,
+    readiness: { headers },
+  })
 }
